@@ -309,7 +309,12 @@ impl ControlEnvelope {
                 if event.key.len() > MAX_KEY_BYTES || event.code.len() > MAX_KEY_BYTES {
                     return Err(ProtocolError::TooLarge);
                 }
-                if event.location > 3 || event.key.is_empty() || event.code.is_empty() {
+                if event.location > 3
+                    || event.key.is_empty()
+                    || event.code.is_empty()
+                    || event.key.bytes().any(|b| b == 0)
+                    || event.code.bytes().any(|b| b == 0)
+                {
                     return Err(ProtocolError::InvalidMessage);
                 }
             }

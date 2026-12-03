@@ -137,6 +137,9 @@ pub async fn serve_router(
 ) {
     aether_logger::initialize_default();
 
+    #[cfg(feature = "rustls")]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
     let listener = TcpListener::bind(addr)
         .await
         .with_context(|| format!("Failed to bind to address {addr}"))

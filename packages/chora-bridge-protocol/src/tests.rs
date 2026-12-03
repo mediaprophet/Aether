@@ -308,3 +308,99 @@ fn input_validation_rejects_nonfinite_and_out_of_range_fields() {
         Err(ProtocolError::TooLarge)
     ));
 }
+
+#[test]
+fn ime_commit_dismiss_focus_and_pointer_variants_round_trip() {
+    let commands = [
+        Control::SetFocus { focused: true },
+        Control::InputIme(WireImeEvent::Preedit {
+            text: "日本".into(),
+            cursor_start: Some(0),
+            cursor_end: Some(6),
+        }),
+        Control::InputIme(WireImeEvent::Commit {
+            text: "日本語".into(),
+        }),
+        Control::InputIme(WireImeEvent::Dismiss),
+        Control::SetFocus { focused: false },
+        Control::InputPointer(WirePointerEvent {
+            action: PointerAction::Move,
+            x_px: 12.5,
+            y_px: 34.5,
+            button: None,
+            buttons: 0,
+            modifiers: InputModifiers {
+                shift: true,
+                ctrl: false,
+                alt: false,
+                meta: false,
+            },
+        }),
+        Control::InputPointer(WirePointerEvent {
+            action: PointerAction::Up,
+            x_px: 12.5,
+            y_px: 34.5,
+            button: Some(PointerButton::Main),
+            buttons: 0,
+            modifiers: InputModifiers::default(),
+        }),
+        Control::InputKey(WireKeyEvent {
+            state: WireKeyState::Up,
+            key: "Enter".into(),
+            code: "Enter".into(),
+            location: 0,
+            modifiers: InputModifiers::default(),
+            repeat: false,
+            is_composing: false,
+        }),
+    ];
+    for (index, command) in commands.into_iter().enumerate() {
+        let packet = control(index as u64 + 1, command);
+        let mut wire = Vec::new();
+        write_message(&mut wire, &packet).unwrap();
+        let decoded = read_message(&mut wire.as_slice()).unwrap();
+        assert_eq!(packet, decoded);
+        let mut worker = PeerGuard::new(PeerRole::Worker, stamp().session);
+        assert!(worker.verify(decoded).is_ok());
+    }
+    let nul_key = Control::InputKey(WireKeyEvent {
+        state: WireKeyState::Down,
+        key: "a\0".into(),
+        code: "KeyA".into(),
+        location: 0,
+        modifiers: InputModifiers::default(),
+        repeat: false,
+        is_composing: false,
+    });
+    assert!(matches!(
+        control(1, nul_key).validate(),
+        Err(ProtocolError::InvalidMessage)
+    ));
+}
+
+#[test]
+fn route_stamp_transitions_and_invalidation_boundaries_are_enforced() {
+    let base = stamp();
+    let next_gen = base.next_generation().unwrap();
+    assert_eq!(next_gen.generation, base.generation + 1);
+    assert_eq!(next_gen.document, base.document);
+    assert_eq!(next_gen.viewport, base.viewport);
+
+    let next_doc = next_gen.next_document().unwrap();
+    assert!(next_gen.accepts_worker_invalidation(next_gen));
+    assert!(next_gen.accepts_worker_invalidation(next_doc));
+    assert!(!next_gen.accepts_worker_invalidation(base));
+
+    let next_vp = next_doc.next_viewport().unwrap();
+    assert!(!next_doc.accepts_worker_invalidation(next_vp));
+    assert!(!next_vp.accepts_worker_invalidation(next_doc));
+
+    let exhausted = RouteStamp {
+        generation: u64::MAX,
+        ..base
+    };
+    assert!(matches!(
+        exhausted.next_generation(),
+        Err(ProtocolError::SequenceExhausted)
+    ));
+}

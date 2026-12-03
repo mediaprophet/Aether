@@ -75,8 +75,9 @@ objc2 = { workspace = true }
 objc2-foundation = { workspace = true, features = ["NSThread"] }
 objc2-ui-kit = { workspace = true, features = ["UIView", "UIViewController"] }
 
-# use rustls on android
+# use rustls (backed by workspace aws-lc-rs PQ-hybrid provider) on android
 [target.'cfg(target_os = "android")'.dependencies]
+rustls = { workspace = true }
 tungstenite = { workspace = true, features = ["rustls"] }
 jni = "0.21.1"
 ndk = { version = "0.9.0" }

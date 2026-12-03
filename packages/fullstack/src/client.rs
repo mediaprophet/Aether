@@ -15,26 +15,28 @@ use url::Url;
 
 pub static GLOBAL_REQUEST_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
 
-/// Installs _ring_ as the process-wide rustls crypto provider, unless one is already installed.
+/// Installs `aws-lc-rs` as the process-wide rustls crypto provider, unless one is already installed.
 ///
 /// Fullstack enables reqwest's `rustls-no-provider` feature, so without a process-wide provider
 /// any other `reqwest::Client` built in the app (e.g. `reqwest::get`) would panic.
 #[cfg(not(target_arch = "wasm32"))]
 #[doc(hidden)]
 pub fn install_default_crypto_provider() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
-/// TLS config for the server function client: _ring_ with the bundled webpki roots, so it works
+/// TLS config for the server function client: `aws-lc-rs` (with hybrid post-quantum
+/// `X25519MLKEM768` TLS 1.3 key exchange) and the bundled webpki roots, so it works
 /// without platform verifier setup (which Android requires).
 #[cfg(not(target_arch = "wasm32"))]
 fn rustls_client_config() -> rustls::ClientConfig {
+    install_default_crypto_provider();
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let mut config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
-    .expect("ring supports the default TLS versions")
+    .expect("aws-lc-rs supports the default TLS versions")
     .with_root_certificates(roots)
     .with_no_client_auth();
     // Websocket upgrades require HTTP/1.1
@@ -724,5 +726,25 @@ mod browser {
                     .map_err(|e| RequestError::Request(e.to_string()))
             }))
         }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tls_tests {
+    use super::*;
+
+    #[test]
+    fn fullstack_aws_lc_rs_prefers_x25519_mlkem768_and_installs_cleanly() {
+        install_default_crypto_provider();
+        install_default_crypto_provider();
+
+        let provider = rustls::crypto::aws_lc_rs::default_provider();
+        assert!(!provider.kx_groups.is_empty());
+        assert_eq!(
+            provider.kx_groups[0].name(),
+            rustls::NamedGroup::X25519MLKEM768
+        );
+
+        let _client = ClientRequest::new_reqwest_client();
     }
 }

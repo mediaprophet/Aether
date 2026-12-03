@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn.
 // SPDX-License-Identifier: CC-BY-NC-ND-4.0
 use super::*;
+use std::thread;
 fn stamp() -> RouteStamp {
     RouteStamp {
         session: [7; 16],
@@ -10,7 +11,7 @@ fn stamp() -> RouteStamp {
         viewport: 0,
     }
 }
-fn state() -> State {
+pub(crate) fn state() -> State {
     let stamp = stamp();
     State {
         stamp,
@@ -47,6 +48,7 @@ fn stopped_operations_report_closed_without_queueing() {
         let (tx, rx) = mpsc::sync_channel(QUEUE);
         let client = ChoraClient(Arc::new(Owner {
             diagnostics: Arc::new(Mutex::new(WorkerDiagnostics::default())),
+            observed: Arc::new(Mutex::new(ObservedTransport::default())),
             state: Arc::new(Mutex::new(state)),
             output: tx,
             stop: Arc::new(AtomicBool::new(shutdown_requested)),
@@ -260,6 +262,7 @@ fn escaped_reply_over_wire_cap_does_not_queue_or_close_client() {
     let (tx, rx) = mpsc::sync_channel(QUEUE);
     let client = ChoraClient(Arc::new(Owner {
         diagnostics: Arc::new(Mutex::new(WorkerDiagnostics::default())),
+        observed: Arc::new(Mutex::new(ObservedTransport::default())),
         state: Arc::new(Mutex::new(state())),
         output: tx,
         stop: Arc::new(AtomicBool::new(false)),
@@ -339,6 +342,7 @@ fn full_request_burst_keeps_bounded_lifecycle_slack() {
     let (tx, rx) = mpsc::sync_channel(QUEUE);
     let client = ChoraClient(Arc::new(Owner {
         diagnostics: Arc::new(Mutex::new(WorkerDiagnostics::default())),
+        observed: Arc::new(Mutex::new(ObservedTransport::default())),
         state: Arc::new(Mutex::new(state)),
         output: tx,
         stop: Arc::new(AtomicBool::new(false)),
@@ -402,6 +406,7 @@ fn diagnostics_retains_bytes_on_read_error_and_recovers_poison() {
     let (output, _) = mpsc::sync_channel(QUEUE);
     let client = ChoraClient(Arc::new(Owner {
         diagnostics: retained.clone(),
+        observed: Arc::new(Mutex::new(ObservedTransport::default())),
         state: Arc::new(Mutex::new(state())),
         output,
         stop: Arc::new(AtomicBool::new(false)),
@@ -420,6 +425,7 @@ fn input_keeps_route_order_and_coalesces_pointer_moves_in_a_full_queue() {
     let (output, rx) = mpsc::sync_channel(2);
     let client = ChoraClient(Arc::new(Owner {
         diagnostics: Arc::new(Mutex::new(WorkerDiagnostics::default())),
+        observed: Arc::new(Mutex::new(ObservedTransport::default())),
         state: Arc::new(Mutex::new(state())),
         output,
         stop: Arc::new(AtomicBool::new(false)),

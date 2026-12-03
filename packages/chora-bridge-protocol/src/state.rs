@@ -167,3 +167,54 @@ impl FrameMailbox {
         self.latest = None;
     }
 }
+
+impl RouteStamp {
+    /// Advance the parent-owned navigation generation while keeping session/view/viewport intact.
+    pub fn next_generation(self) -> Result<Self, ProtocolError> {
+        Ok(Self {
+            generation: self
+                .generation
+                .checked_add(1)
+                .ok_or(ProtocolError::SequenceExhausted)?,
+            ..self
+        })
+    }
+
+    /// Advance the worker-committed document epoch within the active generation/viewport.
+    pub fn next_document(self) -> Result<Self, ProtocolError> {
+        Ok(Self {
+            document: self
+                .document
+                .checked_add(1)
+                .ok_or(ProtocolError::SequenceExhausted)?,
+            ..self
+        })
+    }
+
+    /// Advance the parent-owned viewport revision on resize.
+    pub fn next_viewport(self) -> Result<Self, ProtocolError> {
+        Ok(Self {
+            viewport: self
+                .viewport
+                .checked_add(1)
+                .ok_or(ProtocolError::SequenceExhausted)?,
+            ..self
+        })
+    }
+
+    /// True iff `incoming` is an admissible worker invalidation for `self` (same session, view,
+    /// generation, and viewport, with non-decreasing document epoch).
+    pub const fn accepts_worker_invalidation(self, incoming: Self) -> bool {
+        let mut i = 0;
+        while i < 16 {
+            if incoming.session[i] != self.session[i] {
+                return false;
+            }
+            i += 1;
+        }
+        incoming.view == self.view
+            && incoming.generation == self.generation
+            && incoming.viewport == self.viewport
+            && incoming.document >= self.document
+    }
+}
