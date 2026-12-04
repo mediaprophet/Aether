@@ -40,6 +40,7 @@
           craneLib = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
           rustBuildInputs = [
             pkgs.openssl
+            pkgs.zlib
             pkgs.libiconv
             pkgs.pkg-config
           ]
@@ -71,7 +72,9 @@
                     rm -rf checks
                     for d in crates/*; do
                       case "$(basename "$d")" in
-                        gpu-device-context|pixel-buffer-output|pixel-window-render-adapter|vector-cpu-render-adapter|vector-gpu-render-adapter|vector-hybrid-render-adapter|vector-hybrid-renderer|vector-hybrid-shaders|vector-skia-render-adapter)
+                        gpu-command-profiler|gpu-device-context|pixel-buffer-output|pixel-window-render-adapter|vector-compute-renderer|vector-compute-shaders|vector-cpu-render-adapter|vector-gpu-render-adapter|vector-hybrid-render-adapter|vector-hybrid-renderer|vector-hybrid-shaders|vector-skia-render-adapter)
+                          cp -f LICENSE "$d/LICENSE"
+                          sed -i 's|\.\./\.\./LICENSE|LICENSE|g' "$d/Cargo.toml"
                           ;;
                         *)
                           rm -rf "$d"
@@ -106,9 +109,15 @@ EOF
             src = fullSrc;
             inherit cargoVendorDir;
             strictDeps = true;
+            dontUseCmakeConfigure = true;
             buildInputs = rustBuildInputs;
             nativeBuildInputs = [
               pkgs.pkg-config
+              pkgs.cmake
+              pkgs.perl
+            ]
+            ++ lib.optionals pkgs.stdenv.hostPlatform.isx86 [
+              pkgs.nasm
             ];
           };
 
@@ -118,6 +127,8 @@ EOF
               src = cargoSrc;
               pname = "aether-deps";
               version = cargoToml.workspace.package.version;
+              cargoExtraArgs = "--locked --package aether-cli --features no-downloads";
+              doCheck = false;
             }
           );
 
