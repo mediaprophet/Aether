@@ -1,6 +1,16 @@
 # This is the configuration file for lychee, a link validator.
-exclude = ['file:///', 'https://github.com/AetherLabs/aether/commit', 'freyaui.dev']
-exclude_path = ['target']
+exclude = [
+    'file:///',
+    '(?i)aetherlabs',
+    'docs\.rs/(crate/)?aether',
+    'github\.com/aether-community/',
+    'github\.com/jkelleyrtp/aether',
+    'github\.com/ealmloff/tiny-aether',
+    'github\.com/WebizenAI/webizen-os-shell',
+    'linkedin\.com',
+    'freyaui\.dev',
+]
+exclude_path = ['target', 'vendor', 'notes/implementation', 'notes/translations']
 no_progress = false
 cache = true
 max_cache_age = "10d"

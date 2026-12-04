@@ -39,7 +39,7 @@ use self::replaced::{
 use self::table::TableTreeWrapper;
 
 /// The default object size for replaced elements
-/// (https://drafts.csswg.org/css-images/#default-object-size).
+/// (<https://drafts.csswg.org/css-images/#default-object-size>).
 const DEFAULT_OBJECT_SIZE: taffy::Size<f32> = taffy::Size {
     width: 300.0,
     height: 150.0,

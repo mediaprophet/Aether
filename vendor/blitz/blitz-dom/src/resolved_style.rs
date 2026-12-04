@@ -775,7 +775,7 @@ fn serialize_resolved_shorthand(styles: &ComputedValues, shorthand: ShorthandId)
 /// now requires: `flex-start`/`flex-end` compute to `flow-start`/`flow-end`
 /// (e.g. `align-self: flex-start` resolves to `flow-start`, `safe flex-end` to
 /// `safe flow-end`). Stylo does not yet do this, so patch the serialized value
-/// here until it does (see https://github.com/servo/stylo).
+/// here until it does (see <https://github.com/servo/stylo>).
 fn canonicalize_computed_alignment(property_name: &str, value: String) -> String {
     const ALIGNMENT_PROPERTIES: [&str; 9] = [
         "align-content",

@@ -31,7 +31,7 @@ pub struct IntrinsicSizes {
 pub struct ReplacedContext {
     /// The element's intrinsic dimensions, each possibly absent.
     pub intrinsic_sizes: IntrinsicSizes,
-    /// The default object size (https://drafts.csswg.org/css-images/#default-object-size)
+    /// The default object size (<https://drafts.csswg.org/css-images/#default-object-size>)
     /// used to fill in dimensions the intrinsic sizes leave unresolved. 300x150
     /// for most replaced elements; zero for an image with no loaded resource.
     pub default_object_size: taffy::Size<f32>,

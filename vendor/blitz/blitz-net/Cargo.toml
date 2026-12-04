@@ -55,7 +55,7 @@ version = "=0.3.0-beta.4"
 default-features = false
 
 [dependencies.data-url]
-version = "0.3.1"
+version = "0.3.2"
 
 [dependencies.directories]
 version = "6.0.0"
@@ -74,7 +74,7 @@ optional = true
 default-features = false
 
 [dependencies.reqwest]
-version = "0.13"
+version = "0.13.5"
 features = [
     "charset",
     "native-tls",
@@ -89,20 +89,20 @@ optional = true
 default-features = false
 
 [dependencies.tokio]
-version = "1.42"
+version = "1.52.1"
 features = [
     "sync",
     "time",
 ]
 
 [dependencies.tracing]
-version = "0.1.40"
+version = "0.1.44"
 optional = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies.wasm-bindgen-futures]
-version = "0.4"
+version = "0.4.79"
 
 [target.'cfg(target_os = "android")'.dependencies.reqwest]
-version = "0.13"
+version = "0.13.5"
 features = ["native-tls-vendored"]
 default-features = false

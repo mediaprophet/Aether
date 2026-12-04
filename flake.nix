@@ -59,8 +59,52 @@
           fullSrc = pkgs.lib.cleanSource ./.;
           cargoSrc = craneLib.cleanCargoSource fullSrc;
 
+          cargoVendorDir = craneLib.vendorCargoDeps {
+            src = cargoSrc;
+            overrideVendorGitCheckout =
+              _ps: drv:
+              drv.overrideAttrs (old: {
+                postPatch = (old.postPatch or "") + ''
+                  find . -name 'Cargo.toml.orig' -delete
+                  rm -rf sensing-vendor-drafts-archive
+                  if [ -d crates/asset-production-vibe ]; then
+                    rm -rf checks
+                    for d in crates/*; do
+                      case "$(basename "$d")" in
+                        gpu-device-context|pixel-buffer-output|pixel-window-render-adapter|vector-cpu-render-adapter|vector-gpu-render-adapter|vector-hybrid-render-adapter|vector-hybrid-renderer|vector-hybrid-shaders|vector-skia-render-adapter)
+                          ;;
+                        *)
+                          rm -rf "$d"
+                          ;;
+                      esac
+                    done
+                    cat > Cargo.toml <<'EOF'
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+authors = ["Timothy Charles Holborn <timothy.holborn@gmail.com>"]
+license = "CC-BY-NC-ND-4.0"
+license-file = "LICENSE"
+
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+EOF
+                  fi
+                '';
+              });
+          };
+
           commonArgs = {
             src = fullSrc;
+            inherit cargoVendorDir;
             strictDeps = true;
             buildInputs = rustBuildInputs;
             nativeBuildInputs = [

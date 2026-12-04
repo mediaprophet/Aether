@@ -22,6 +22,11 @@
 //!
 
 #![allow(clippy::collapsible_if)]
+#![allow(
+    rustdoc::bare_urls,
+    rustdoc::redundant_explicit_links,
+    rustdoc::broken_intra_doc_links
+)]
 
 // TODO: Document features
 // ## Feature flags

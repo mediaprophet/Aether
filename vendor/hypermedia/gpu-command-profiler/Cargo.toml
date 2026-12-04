@@ -51,14 +51,14 @@ name = "tests"
 path = "tests/tests.rs"
 
 [dependencies.parking_lot]
-version = "0.12"
+version = "0.12.5"
 
 [dependencies.puffin]
 version = "0.20"
 optional = true
 
 [dependencies.thiserror]
-version = "2"
+version = "2.0.21"
 
 [dependencies.tracy-client]
 version = "0.18"
@@ -75,7 +75,7 @@ default-features = false
 version = "2"
 
 [dev-dependencies.profiling]
-version = "1"
+version = "1.0.18"
 
 [dev-dependencies.puffin_http]
 version = "0.17"
