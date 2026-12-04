@@ -1,6 +1,6 @@
 use etalon_profiler::{GpuProfiler, GpuProfilerSettings};
 
-use crate::src::{Requires, expected_scope, validate_results};
+use crate::src::{expected_scope, validate_results, Requires};
 
 use super::create_device;
 

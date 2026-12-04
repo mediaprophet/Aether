@@ -16,11 +16,11 @@
 //! most clients. If you need a more efficient binary encoding, consider using one of the
 //! binary encodings.
 
-use bytes::Bytes;
 use aether::{
     fullstack::{JsonEncoding, Streaming, TextStream},
     prelude::*,
 };
+use bytes::Bytes;
 
 fn main() {
     aether::launch(app)

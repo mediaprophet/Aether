@@ -39,7 +39,6 @@ pub fn document_zoom() -> Option<f32> {
     doc.try_borrow().ok().map(|guard| guard.viewport().zoom)
 }
 
-
 /// Register an event handler that runs when a winit event is processed.
 ///
 /// Handlers run in registration order. Removing a handler takes effect immediately,

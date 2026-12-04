@@ -17,9 +17,9 @@
 //! As pure "overhead", these are amazing good numbers, mostly slowed down by hitting the global allocator.
 //! These numbers don't represent Aether with the heuristic engine installed, so I assume it'll be even faster.
 
-use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use aether::prelude::*;
 use aether_core::{NoOpMutations, ScopeId};
+use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use rand::prelude::*;
 use std::{cell::RefCell, hint::black_box, option::Option, rc::Rc};
 

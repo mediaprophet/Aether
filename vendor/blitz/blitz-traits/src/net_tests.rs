@@ -56,6 +56,7 @@ fn completed_waiter_unregisters_and_slot_reuse_does_not_cancel_another() {
 }
 
 struct ReentrantDrop(AbortSignal);
+#[allow(clippy::manual_noop_waker)]
 impl Wake for ReentrantDrop {
     fn wake(self: Arc<Self>) {}
 }

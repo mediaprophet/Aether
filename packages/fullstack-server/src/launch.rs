@@ -1,6 +1,8 @@
 //! A launch function that creates an axum router for the LaunchBuilder
 
 use crate::{FullstackState, ServeConfig, server::AetherRouterExt};
+use aether_cli_config::base_path;
+use aether_core::{ComponentFunction, Element};
 use anyhow::Context;
 use axum::{
     Router,
@@ -8,8 +10,6 @@ use axum::{
     extract::{Request, State},
     routing::IntoMakeService,
 };
-use aether_cli_config::base_path;
-use aether_core::{ComponentFunction, Element};
 
 use aether_devtools::{DevserverMsg, HotReloadMsg};
 use futures_util::{StreamExt, stream::FusedStream};

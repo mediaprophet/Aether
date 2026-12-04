@@ -1,8 +1,8 @@
 #![warn(missing_docs)]
 #![doc = include_str!("../README.md")]
 
-use base64::Engine;
 use aether_core::CapturedError;
+use base64::Engine;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{cell::RefCell, io::Cursor, rc::Rc};
 

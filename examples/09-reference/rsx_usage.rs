@@ -45,8 +45,8 @@ fn main() {
 use core::{fmt, str::FromStr};
 use std::fmt::Display;
 
-use baller::Baller;
 use aether::prelude::*;
+use baller::Baller;
 
 fn app() -> Element {
     let formatting = "formatting!";

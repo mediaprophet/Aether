@@ -245,7 +245,11 @@ impl ChoraClient {
         self.send_input(expected_stamp, Control::InputIme(event))
     }
 
-    pub fn set_focus(&self, expected_stamp: RouteStamp, focused: bool) -> Result<(), ProtocolError> {
+    pub fn set_focus(
+        &self,
+        expected_stamp: RouteStamp,
+        focused: bool,
+    ) -> Result<(), ProtocolError> {
         self.send_input(expected_stamp, Control::SetFocus { focused })
     }
 
@@ -264,7 +268,11 @@ impl ChoraClient {
         if state.closed || self.0.stop.load(Ordering::Acquire) {
             return Err(ProtocolError::Closed);
         }
-        let observed = self.0.observed.try_lock().map_err(|_| ProtocolError::Busy)?;
+        let observed = self
+            .0
+            .observed
+            .try_lock()
+            .map_err(|_| ProtocolError::Busy)?;
         let stamp = state.stamp;
         Ok(RouteTelemetry {
             stamp,

@@ -42,6 +42,7 @@ http2 = ["reqwest/http2"]
 multipart = [
     "reqwest/multipart",
     "reqwest/stream",
+    "reqwest-middleware?/multipart",
 ]
 tracing = ["dep:tracing"]
 

@@ -267,5 +267,7 @@ fn contribution_lifecycle_bar_enforces_pool_funded_not_equal_contributor_paid() 
 
     let settled_html = ui.render_to_string(root);
     assert!(settled_html.contains("data-transition-ready=\"true\""));
-    assert!(settled_html.contains("Contributor Settled: 50000 / 50000 cents (Unpaid Gap: 0 cents)"));
+    assert!(
+        settled_html.contains("Contributor Settled: 50000 / 50000 cents (Unpaid Gap: 0 cents)")
+    );
 }

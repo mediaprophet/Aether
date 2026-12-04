@@ -31,25 +31,19 @@ fn handle_dropped_frames_gracefully() {
         profiler.end_frame().unwrap();
 
         // We haven't done a device poll, so there can't be a result!
-        assert!(
-            profiler
-                .process_finished_frame(queue.get_timestamp_period())
-                .is_none()
-        );
+        assert!(profiler
+            .process_finished_frame(queue.get_timestamp_period())
+            .is_none());
     }
 
     // Poll to explicitly trigger mapping callbacks.
     device.poll(etalon::PollType::wait_indefinitely()).unwrap();
 
     // A single (!) frame should now be available.
-    assert!(
-        profiler
-            .process_finished_frame(queue.get_timestamp_period())
-            .is_some()
-    );
-    assert!(
-        profiler
-            .process_finished_frame(queue.get_timestamp_period())
-            .is_none()
-    );
+    assert!(profiler
+        .process_finished_frame(queue.get_timestamp_period())
+        .is_some());
+    assert!(profiler
+        .process_finished_frame(queue.get_timestamp_period())
+        .is_none());
 }

@@ -1,10 +1,10 @@
+use aether::prelude::*;
+use aether_native::CustomWidgetAttr;
 use color::{OpaqueColor, Srgb};
 use color::{palette::css::WHITE, parse_color};
 use demo_renderer::{DemoMessage, DemoWidget};
-use aether::prelude::*;
-use aether_native::CustomWidgetAttr;
-use std::any::Any;
 use etalon::{Features, Limits};
+use std::any::Any;
 use winit::dpi::LogicalSize;
 use winit::window::WindowAttributes;
 

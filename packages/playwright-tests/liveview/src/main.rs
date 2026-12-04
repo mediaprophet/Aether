@@ -1,7 +1,7 @@
 // This test is used by playwright configured in the root of the repo
 
-use axum::{Router, extract::ws::WebSocketUpgrade, response::Html, routing::get};
 use aether::{logger::tracing::Level, prelude::*};
+use axum::{Router, extract::ws::WebSocketUpgrade, response::Html, routing::get};
 
 fn app() -> Element {
     let mut num = use_signal(|| 0);

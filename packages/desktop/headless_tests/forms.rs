@@ -1,3 +1,4 @@
+#![cfg_attr(windows, allow(dead_code))]
 use aether::prelude::*;
 use aether_desktop::DesktopContext;
 use aether_document::eval;

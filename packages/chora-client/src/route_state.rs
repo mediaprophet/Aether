@@ -73,9 +73,7 @@ impl State {
                     } if !self.ready && stamp == self.stamp => {
                         self.ready = true;
                     }
-                    Control::Invalidate { .. }
-                        if self.stamp.accepts_worker_invalidation(stamp) =>
-                    {
+                    Control::Invalidate { .. } if self.stamp.accepts_worker_invalidation(stamp) => {
                         if stamp != self.stamp {
                             self.invalidate(stamp);
                         }

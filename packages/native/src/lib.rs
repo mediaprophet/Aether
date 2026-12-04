@@ -34,10 +34,10 @@ mod config;
 #[cfg(all(feature = "chora", not(target_arch = "wasm32")))]
 pub use aether_chora_client;
 mod contexts;
+pub mod emf_hud_substrate;
 mod event_handlers;
 mod hooks;
 mod link_handler;
-pub mod emf_hud_substrate;
 pub mod viewport;
 mod window_role;
 
@@ -93,14 +93,14 @@ pub use {
 
 pub use blitz_dom::{FontContext, Widget, build_single_font_ctx};
 pub use config::Config;
+pub use emf_hud_substrate::{
+    EmfFieldCell, EtalonEmfUiSubstrate, HudEmfStandpoint, HudEpistemicClass, HudVertex,
+    MAX_EMF_CELLS, MAX_UI_NODES, UiLayoutTree,
+};
 pub use event_handlers::WinitEventHandlerId;
 pub use hooks::{document_zoom, set_document_zoom, use_back_button, use_window_event};
 #[cfg(any(feature = "vello", feature = "vello-hybrid"))]
 pub use viewport::EtalonFrameContext;
-pub use emf_hud_substrate::{
-    EmfFieldCell, EtalonEmfUiSubstrate, HudEmfStandpoint, HudEpistemicClass, HudVertex,
-    UiLayoutTree, MAX_EMF_CELLS, MAX_UI_NODES,
-};
 pub use viewport::{
     EtalonSurfaceDelegate, EtalonSurfaceError, EtalonSurfaceWidget, EtalonVectorDelegate,
     EtalonVectorFrame, EtalonVectorWidget, EtalonViewportState, RenderOutcome,

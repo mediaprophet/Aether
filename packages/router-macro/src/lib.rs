@@ -258,6 +258,7 @@ pub fn routable(input: TokenStream) -> TokenStream {
     let routable_impl = route_enum.routable_impl();
 
     (quote! {
+        #[allow(clippy::redundant_field_names)]
         const _: () = {
             #error_type
 

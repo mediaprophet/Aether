@@ -9,10 +9,10 @@
 //! (`www-engine-worker`, with audited transition fallback to `chora-worker` until repo rename).
 
 pub use crate::bridge_auth::{authorize_old_web_host_bridge, is_valid_https_web_origin};
+pub use crate::path_security::{WorkerPathError, validate_secure_worker_executable_path};
 use crate::path_security::{
     is_symlink_or_reparse, validate_no_traversal_and_absolute, validate_secure_search_dir,
 };
-pub use crate::path_security::{WorkerPathError, validate_secure_worker_executable_path};
 use std::{
     fmt, fs, io,
     path::{Path, PathBuf},
@@ -69,9 +69,9 @@ pub enum RingFenceError {
 impl fmt::Display for RingFenceError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::StaticLinkProhibited => {
-                f.write_str("E0 licence fence forbids statically linking Ring C MPL-2.0 into Ring B")
-            }
+            Self::StaticLinkProhibited => f.write_str(
+                "E0 licence fence forbids statically linking Ring C MPL-2.0 into Ring B",
+            ),
             Self::MixedLicenceOnSingleArtefact { artefact } => {
                 write!(
                     f,
@@ -85,7 +85,10 @@ impl fmt::Display for RingFenceError {
                 write!(f, "host artefact must remain Ring B, got {ring:?}")
             }
             Self::InvalidWorkerRing(ring) => {
-                write!(f, "old-web worker must remain Ring C (MPL-2.0), got {ring:?}")
+                write!(
+                    f,
+                    "old-web worker must remain Ring C (MPL-2.0), got {ring:?}"
+                )
             }
             Self::MissingDualLicenceNotice => {
                 f.write_str("installer manifest must declare separate Ring B and MPL-2.0 notices")
@@ -123,10 +126,7 @@ pub struct SiblingWorkerRingFenceManifest {
 }
 
 impl SiblingWorkerRingFenceManifest {
-    pub fn canonical(
-        host_artefact: impl Into<String>,
-        worker_artefact: impl Into<String>,
-    ) -> Self {
+    pub fn canonical(host_artefact: impl Into<String>, worker_artefact: impl Into<String>) -> Self {
         Self {
             host_artefact: host_artefact.into(),
             host_ring: LicenceRing::RingBUserAgentOverlayCcByNcNd4,

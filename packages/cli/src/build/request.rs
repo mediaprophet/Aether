@@ -195,19 +195,19 @@
 
 use super::HotpatchModuleCache;
 use crate::{
-    AndroidTools, BuildContext, BuildId, BundleFormat, DX_RUSTC_WRAPPER_ENV_VAR, AetherConfig,
+    AetherConfig, AndroidTools, BuildContext, BuildId, BundleFormat, DX_RUSTC_WRAPPER_ENV_VAR,
     LinkAction, Platform, Renderer, Result, RustcArgs, TargetArgs, Workspace,
 };
 use crate::{
     WorkspaceRustcArgs,
     opt::{AppManifest, process_file_to},
 };
+use aether_cli_config::PRODUCT_NAME_ENV;
+use aether_cli_config::{APP_TITLE_ENV, ASSET_ROOT_ENV};
 use anyhow::{Context, bail};
 use cargo_metadata::diagnostic::Diagnostic;
 use cargo_toml::{DebugSetting, Profile, Profiles, StripSetting};
 use depinfo::RustcDepInfo;
-use aether_cli_config::PRODUCT_NAME_ENV;
-use aether_cli_config::{APP_TITLE_ENV, ASSET_ROOT_ENV};
 use krates::{NodeId, cm::TargetKind};
 use manganis::BundledAsset;
 use rayon::prelude::{IntoParallelRefIterator, ParallelIterator};
@@ -2226,9 +2226,9 @@ impl BuildRequest {
     pub(crate) fn load_bundle_manifest(&self) -> Result<AppManifest> {
         let manifest_path = self.bundle_manifest_file();
         let manifest_data = std::fs::read_to_string(&manifest_path)
-            .with_context(|| format!("Failed to read manifest at {:?}", &manifest_path))?;
+            .with_context(|| format!("Failed to read manifest at {manifest_path:?}"))?;
         let manifest: AppManifest = serde_json::from_str(&manifest_data)
-            .with_context(|| format!("Failed to parse manifest at {:?}", &manifest_path))?;
+            .with_context(|| format!("Failed to parse manifest at {manifest_path:?}"))?;
         Ok(manifest)
     }
 

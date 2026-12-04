@@ -552,10 +552,10 @@ fn set_attribute_inner(
             } else if local_name == "dangerous_inner_html" {
                 docm.set_inner_html(node_id, value);
             } else {
-                if local_name == "value" {
-                    if let Some(node) = docm.doc.get_node_mut(node_id) {
-                        textarea_value::seed_editor(node, value, false);
-                    }
+                if local_name == "value"
+                    && let Some(node) = docm.doc.get_node_mut(node_id)
+                {
+                    textarea_value::seed_editor(node, value, false);
                 }
                 docm.set_attribute(node_id, name, value);
             }

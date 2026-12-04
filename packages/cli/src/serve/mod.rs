@@ -13,8 +13,8 @@ mod runner;
 mod server;
 mod update;
 
-use anyhow::bail;
 use aether_dx_wire_format::BuildStage;
+use anyhow::bail;
 pub(crate) use output::*;
 pub(crate) use runner::*;
 pub(crate) use server::*;

@@ -15,7 +15,9 @@ pub fn is_valid_https_web_origin(origin: &str) -> bool {
         || origin.eq_ignore_ascii_case("opaque")
         || origin.contains('*')
         || origin.contains('\\')
-        || origin.chars().any(|ch| ch.is_control() || ch.is_whitespace())
+        || origin
+            .chars()
+            .any(|ch| ch.is_control() || ch.is_whitespace())
     {
         return false;
     }

@@ -1,6 +1,6 @@
-use axum::Router;
 use aether::prelude::*;
 use aether_liveview::LiveviewRouter;
+use axum::Router;
 
 fn app() -> Element {
     let mut num = use_signal(|| 0);

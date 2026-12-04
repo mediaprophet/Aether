@@ -447,7 +447,7 @@ impl EtalonEngine {
                     });
                     let texture_view = texture.create_view(&etalon::TextureViewDescriptor {
                         label: None,
-                        swizzle: Default::default(),
+                        swizzle: etalon::TextureComponentSwizzle::default(),
                         dimension: Some(TextureViewDimension::D2),
                         usage: None,
                         aspect: TextureAspect::All,
@@ -957,7 +957,7 @@ impl BindMap {
                 });
                 let texture_view = texture.create_view(&etalon::TextureViewDescriptor {
                     label: None,
-                    swizzle: Default::default(),
+                    swizzle: etalon::TextureComponentSwizzle::default(),
                     usage: None,
                     dimension: Some(TextureViewDimension::D2),
                     aspect: TextureAspect::All,
@@ -1147,7 +1147,7 @@ impl<'a> TransientBindMap<'a> {
                         });
                         let texture_view = texture.create_view(&etalon::TextureViewDescriptor {
                             label: None,
-                            swizzle: Default::default(),
+                            swizzle: etalon::TextureComponentSwizzle::default(),
                             usage: None,
                             dimension: Some(TextureViewDimension::D2),
                             aspect: TextureAspect::All,

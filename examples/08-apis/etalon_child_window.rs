@@ -10,8 +10,8 @@ use aether::{
     desktop::tao::{event::Event as WryEvent, window::Window},
     desktop::{Config, tao::window::WindowBuilder, use_wry_event_handler, window},
 };
-use std::sync::Arc;
 use etalon::CurrentSurfaceTexture;
+use std::sync::Arc;
 
 fn main() {
     let config = Config::new()

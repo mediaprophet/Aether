@@ -1038,7 +1038,7 @@ mod platform_event_tests {
             DomEventData::Change(BlitzFormActionEvent::default()),
             DomEventData::Submit(BlitzFormActionEvent::default()),
             DomEventData::Reset(BlitzFormActionEvent::default()),
-            DomEventData::Cancel(BlitzCancelEvent::default()),
+            DomEventData::Cancel(BlitzCancelEvent),
         ];
         assert_eq!(events.len(), DomEventKind::COUNT);
         for (index, event) in events.into_iter().enumerate() {

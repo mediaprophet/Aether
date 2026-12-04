@@ -1,12 +1,12 @@
 {
   "policy_version": 3,
   "etalon_git_url": "https://github.com/mediaprophet/etalon.git",
-  "etalon_revision": "575bab54accf1aafb24f67e9ba810c0f3f745aea",
-  "etalon_version": "0.0.2",
+  "etalon_revision": "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea",
+  "etalon_version": "0.0.3",
   "compatibility_shim": null,
   "hypermedia": {
     "git_url": "https://github.com/mediaprophet/hypermedia-production.git",
-    "revision": "a46b4e2ba5a9d57fc1a68e20ae87ce4bc2d076cf",
+    "revision": "56cf649759e10efd5b4926e737b1946512b3979b",
     "packages": [
       "gpu-command-profiler", "gpu-device-context", "pixel-buffer-output",
       "pixel-window-render-adapter", "vector-compute-renderer", "vector-compute-shaders",

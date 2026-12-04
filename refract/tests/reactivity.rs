@@ -47,7 +47,10 @@ struct App {
 }
 
 fn app_ui() -> Ui<App> {
-    Ui::new(App { count: 0, label: "hi".to_string() })
+    Ui::new(App {
+        count: 0,
+        label: "hi".to_string(),
+    })
 }
 
 #[test]
@@ -95,7 +98,10 @@ fn whole_state_write_wakes_field_readers() {
         runs2.set(runs2.get() + 1);
     });
     ui.with(|ctx| {
-        *ctx.write(root) = App { count: 9, label: "new".to_string() };
+        *ctx.write(root) = App {
+            count: 9,
+            label: "new".to_string(),
+        };
     });
     assert_eq!(runs.get(), 2);
 }
@@ -131,8 +137,14 @@ struct Todo {
 fn index_lens_granularity() {
     let mut ui = Ui::new(Todos {
         items: vec![
-            Todo { title: "a".into(), done: false },
-            Todo { title: "b".into(), done: false },
+            Todo {
+                title: "a".into(),
+                done: false,
+            },
+            Todo {
+                title: "b".into(),
+                done: false,
+            },
         ],
     });
     let items = lens!(Todos => 0: items);
@@ -149,7 +161,12 @@ fn index_lens_granularity() {
     assert_eq!(runs.get(), 1);
     ui.with(|ctx| *ctx.write(first_done) = true);
     assert_eq!(runs.get(), 2);
-    ui.with(|ctx| ctx.write(items).push(Todo { title: "c".into(), done: false }));
+    ui.with(|ctx| {
+        ctx.write(items).push(Todo {
+            title: "c".into(),
+            done: false,
+        })
+    });
     assert_eq!(runs.get(), 3);
 }
 
@@ -174,7 +191,11 @@ fn memo_is_lazy_and_equality_gated() {
     });
     assert_eq!(runs.get(), 1);
     ui.with(|ctx| *ctx.write(count) += 2);
-    assert_eq!(runs.get(), 1, "effect must not rerun when memo value is unchanged");
+    assert_eq!(
+        runs.get(),
+        1,
+        "effect must not rerun when memo value is unchanged"
+    );
     ui.with(|ctx| *ctx.write(count) += 1);
     assert_eq!(runs.get(), 2);
 }
@@ -195,7 +216,11 @@ fn diamond_recomputes_once() {
     assert_eq!(computes.get(), 1);
     ui.with(|ctx| *ctx.write(count) = 3);
     assert_eq!(*ui.read_memo(sum), 10);
-    assert_eq!(computes.get(), 2, "diamond must recompute the join exactly once");
+    assert_eq!(
+        computes.get(),
+        2,
+        "diamond must recompute the join exactly once"
+    );
 }
 
 #[test]
@@ -203,7 +228,13 @@ fn memo_chain_check_propagation() {
     let mut ui = app_ui();
     let count = lens!(App => 0: count);
     let parity = ui.memo(move |ctx| *ctx.get(count) % 2);
-    let label = ui.memo(move |ctx| if *ctx.read_memo(parity) == 0 { "even" } else { "odd" });
+    let label = ui.memo(move |ctx| {
+        if *ctx.read_memo(parity) == 0 {
+            "even"
+        } else {
+            "odd"
+        }
+    });
     let computes = Rc::new(Cell::new(0));
     let computes2 = computes.clone();
     let shout = ui.memo(move |ctx| {
@@ -320,15 +351,24 @@ fn resource_lifecycle() {
 
     with(&handles, |v| v[0].1.resolve("one".to_string()));
     ui.run_until_settled();
-    assert_eq!(*ui.read_resource(res), ResourceState::Ready("one".to_string()));
+    assert_eq!(
+        *ui.read_resource(res),
+        ResourceState::Ready("one".to_string())
+    );
 
     ui.with(|ctx| *ctx.write(query) = 2);
     assert_eq!(with(&handles, |v| v.len()), 2);
-    assert_eq!(*ui.read_resource(res), ResourceState::Reloading("one".to_string()));
+    assert_eq!(
+        *ui.read_resource(res),
+        ResourceState::Reloading("one".to_string())
+    );
 
     with(&handles, |v| v[1].1.resolve("two".to_string()));
     ui.run_until_settled();
-    assert_eq!(*ui.read_resource(res), ResourceState::Ready("two".to_string()));
+    assert_eq!(
+        *ui.read_resource(res),
+        ResourceState::Ready("two".to_string())
+    );
 }
 
 #[test]
@@ -363,14 +403,25 @@ fn dom_updates_in_place() {
             .child(text("count: "))
             .child(dyn_text(move |ctx| ctx.get(count).to_string())),
     );
-    assert_eq!(ui.render_to_string(root), "<div class=\"counter\">count: 0</div>");
+    assert_eq!(
+        ui.render_to_string(root),
+        "<div class=\"counter\">count: 0</div>"
+    );
     ui.with(|ctx| *ctx.write(count) = 7);
-    assert_eq!(ui.render_to_string(root), "<div class=\"counter\">count: 7</div>");
+    assert_eq!(
+        ui.render_to_string(root),
+        "<div class=\"counter\">count: 7</div>"
+    );
 }
 
 #[test]
 fn dyn_children_rebuild_and_teardown() {
-    let mut ui = Ui::new(Todos { items: vec![Todo { title: "a".into(), done: false }] });
+    let mut ui = Ui::new(Todos {
+        items: vec![Todo {
+            title: "a".into(),
+            done: false,
+        }],
+    });
     let items = lens!(Todos => 0: items);
     let len = ui.memo(move |ctx| ctx.get(items).len());
     let text_effect_runs = Rc::new(Cell::new(0));
@@ -394,7 +445,12 @@ fn dyn_children_rebuild_and_teardown() {
     assert_eq!(ui.render_to_string(root), "<ul><li>a</li></ul>");
     assert_eq!(text_effect_runs.get(), 1);
 
-    ui.with(|ctx| ctx.write(items).push(Todo { title: "b".into(), done: false }));
+    ui.with(|ctx| {
+        ctx.write(items).push(Todo {
+            title: "b".into(),
+            done: false,
+        })
+    });
     assert_eq!(ui.render_to_string(root), "<ul><li>a</li><li>b</li></ul>");
     assert_eq!(text_effect_runs.get(), 3);
 
@@ -434,7 +490,9 @@ fn zero_heap_fixed_array_lens_granularity() {
         slots: [QuinStub; 4],
     }
 
-    let mut ui = Ui::new(ZeroHeapState { slots: [QuinStub::default(); 4] });
+    let mut ui = Ui::new(ZeroHeapState {
+        slots: [QuinStub::default(); 4],
+    });
     let slots = lens!(ZeroHeapState => 0: slots);
     let slot0 = slots.at(0);
     let slot1 = slots.at(1);

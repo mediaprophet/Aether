@@ -2,9 +2,9 @@ use crate::{
     AppBuilder, BuildArgs, BuildId, BuildMode, HotpatchModuleCache, Result, StructuredOutput,
     WorkspaceRustcArgs, platform_override::CommandWithPlatformOverrides,
 };
+use aether_dx_wire_format::StructuredBuildArtifacts;
 use anyhow::Context;
 use clap::Parser;
-use aether_dx_wire_format::StructuredBuildArtifacts;
 use std::io::Read;
 use std::sync::Arc;
 

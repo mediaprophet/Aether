@@ -3,6 +3,8 @@
 //!
 //! (this example is not really intended to be run as-is, and requires you to fill
 //! in the missing pieces)
+use aether::prelude::*;
+use aether_native_dom::AetherDocument;
 use anyrender_vello::VelloScenePainter;
 use atomic_refcell::AtomicRefCell;
 use blitz_dom::{Document as _, DocumentConfig};
@@ -14,15 +16,13 @@ use blitz_traits::{
     },
     shell::{ColorScheme, Viewport},
 };
-use aether::prelude::*;
-use aether_native_dom::AetherDocument;
+use etalon::TextureFormat;
 use pollster::FutureExt as _;
 use std::sync::Arc;
 use std::task::Context;
 use vello::{
     RenderParams, Renderer as VelloRenderer, RendererOptions, Scene, peniko::color::AlphaColor,
 };
-use etalon::TextureFormat;
 // The immutable shipping adapter retains this historical type spelling.
 use etalon_context::WGPUContext as EtalonContext;
 

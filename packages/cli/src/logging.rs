@@ -32,11 +32,11 @@
 use crate::component::ComponentCommand;
 use crate::{BundleFormat, CliSettings, Workspace};
 use crate::{Cli, Commands, Verbosity, dx_build_info::GIT_COMMIT_HASH_SHORT, serve::ServeUpdate};
+use aether_cli_telemetry::TelemetryEventData;
+use aether_dx_wire_format::StructuredOutput;
 use anyhow::{Context, Error, Result, bail};
 use cargo_metadata::diagnostic::{Diagnostic, DiagnosticLevel};
 use clap::Parser;
-use aether_cli_telemetry::TelemetryEventData;
-use aether_dx_wire_format::StructuredOutput;
 use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender};
 use futures_util::FutureExt;
 use itertools::Itertools;

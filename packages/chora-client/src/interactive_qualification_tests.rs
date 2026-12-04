@@ -49,11 +49,17 @@ fn three_ring_licence_fence_rejects_static_link_mixing_and_relabeling() {
 
     let mut static_link = valid.clone();
     static_link.boundary_mode = WorkerBoundaryMode::StaticLibraryLink;
-    assert_eq!(static_link.validate(), Err(RingFenceError::StaticLinkProhibited));
+    assert_eq!(
+        static_link.validate(),
+        Err(RingFenceError::StaticLinkProhibited)
+    );
 
     let mut linked_flag = valid.clone();
     linked_flag.links_ring_c_into_ring_b = true;
-    assert_eq!(linked_flag.validate(), Err(RingFenceError::StaticLinkProhibited));
+    assert_eq!(
+        linked_flag.validate(),
+        Err(RingFenceError::StaticLinkProhibited)
+    );
 
     let mut mixed = valid.clone();
     mixed.mixes_licences_in_single_artefact = true;
@@ -280,12 +286,7 @@ fn pointer_move_coalescing_preserves_down_up_key_focus_ime_ordering() {
         })
     ));
     client
-        .send_ime(
-            stamp,
-            WireImeEvent::Commit {
-                text: "日".into(),
-            },
-        )
+        .send_ime(stamp, WireImeEvent::Commit { text: "日".into() })
         .unwrap();
     assert!(matches!(
         rx.try_recv().unwrap().into_wire(),

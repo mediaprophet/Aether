@@ -13,9 +13,9 @@
 
 use std::{fmt::Display, str::FromStr};
 
+use aether::prelude::*;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use aether::prelude::*;
 use serde::{Deserialize, Serialize};
 
 fn main() {

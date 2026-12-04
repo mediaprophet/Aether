@@ -12,6 +12,8 @@ udid = "udid"
 unparented = "unparented"
 # bundle type / archive
 flate2="flate2"
+# CC BY-NC-ND 4.0 license identifier
+ND = "ND"
 
 [files]
-extend-exclude = ["notes/translations/*", "CHANGELOG.md", "*.js", "packages/cli/src/build/windows.rs"]
+extend-exclude = ["notes/translations/*", "notes/implementation/*", "CHANGELOG.md", "*.js", "packages/cli/src/build/windows.rs", "vendor/*"]

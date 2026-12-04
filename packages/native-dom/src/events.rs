@@ -211,10 +211,10 @@ impl NativeCompositionState {
         event: &BlitzImeEvent,
     ) -> Result<Vec<NativeCompositionEvent>, UnsupportedNativeEvent> {
         let mut events = Vec::new();
-        if let Some(previous) = self.target.filter(|previous| *previous != target) {
-            if let Some(event) = self.cancel(previous) {
-                events.push(event);
-            }
+        if let Some(previous) = self.target.filter(|previous| *previous != target)
+            && let Some(event) = self.cancel(previous)
+        {
+            events.push(event);
         }
         match event {
             BlitzImeEvent::Enabled => {}

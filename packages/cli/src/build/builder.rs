@@ -2073,9 +2073,9 @@ impl AppBuilder {
         updates: Option<&futures_channel::mpsc::UnboundedSender<BuilderUpdate>>,
     ) -> anyhow::Result<()> {
         use super::{BuildId, BuilderUpdate};
-        use anyhow::Context;
         use aether_cli_config::{server_ip, server_port};
         use aether_dx_wire_format::BuildStage;
+        use anyhow::Context;
         use futures_util::{StreamExt, stream::FuturesUnordered};
         use std::{
             net::{IpAddr, Ipv4Addr, SocketAddr},

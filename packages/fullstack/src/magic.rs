@@ -39,10 +39,10 @@ use crate::{
     CantEncode, ClientRequest, ClientResponse, EncodeIsVerified, FromResponse, HttpError,
     IntoRequest, ServerFnError,
 };
+use aether_fullstack_core::RequestError;
 use axum::response::IntoResponse;
 use axum_core::extract::{FromRequest, Request};
 use bytes::Bytes;
-use aether_fullstack_core::RequestError;
 use http::StatusCode;
 use send_wrapper::SendWrapper;
 use serde::Serialize;
@@ -486,8 +486,8 @@ mod decode_ok {
 pub use req_from::*;
 pub mod req_from {
     use super::*;
-    use axum::{extract::FromRequestParts, response::Response};
     use aether_fullstack_core::FullstackContext;
+    use axum::{extract::FromRequestParts, response::Response};
 
     pub trait ExtractRequest<In, Out, H, M = ()> {
         fn extract_axum(
@@ -592,8 +592,8 @@ mod resp {
     use crate::HttpError;
 
     use super::*;
-    use axum::response::Response;
     use aether_core::CapturedError;
+    use axum::response::Response;
     use http::HeaderValue;
 
     /// A trait for converting the result of the Server Function into an Axum response.

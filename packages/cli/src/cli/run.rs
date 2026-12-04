@@ -3,8 +3,8 @@ use crate::{
     BuilderUpdate, BundleFormat, Result,
     serve::{AppServer, ServeUpdate, WebServer},
 };
-use anyhow::bail;
 use aether_dx_wire_format::BuildStage;
+use anyhow::bail;
 
 /// Run the project with the given arguments
 ///

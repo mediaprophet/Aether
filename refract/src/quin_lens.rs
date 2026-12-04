@@ -327,11 +327,7 @@ pub trait QuinWindowLens<S: 'static, const N: usize>: Lens<S, Target = QuinWindo
 
     /// Project to the window's `cursor_valid_at_ms` horizon field.
     fn cursor_valid_at(self) -> Field<Self, QuinWindow<N>, i64> {
-        self.field(
-            2,
-            |w| &w.cursor_valid_at_ms,
-            |w| &mut w.cursor_valid_at_ms,
-        )
+        self.field(2, |w| &w.cursor_valid_at_ms, |w| &mut w.cursor_valid_at_ms)
     }
 
     /// Project to the window's `cursor_tx_at_ms` horizon field.

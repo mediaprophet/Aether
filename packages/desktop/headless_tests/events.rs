@@ -1,3 +1,4 @@
+#![cfg_attr(windows, allow(dead_code))]
 use aether::html::geometry::euclid::Vector3D;
 use aether::prelude::*;
 use aether_desktop::DesktopContext;

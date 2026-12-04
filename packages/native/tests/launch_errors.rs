@@ -31,6 +31,7 @@ fn event_loop_failures_preserve_stage_and_winit_error() {
 }
 
 #[test]
+#[allow(clippy::type_complexity)]
 fn legacy_and_fallible_entry_points_have_distinct_return_contracts() {
     let _: fn(fn() -> aether_core::Element) = aether_native::launch;
     let _: fn(fn() -> aether_core::Element) -> Result<(), LaunchError> = aether_native::try_launch;

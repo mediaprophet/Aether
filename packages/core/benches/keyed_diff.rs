@@ -13,9 +13,9 @@
 //! end, single insert/remove, no-op re-render), the LIS-heavy cases (swap,
 //! reverse, shuffle), and the disjoint-key path (replace all).
 
-use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use aether::prelude::*;
 use aether_core::{NoOpMutations, ScopeId};
+use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use rand::prelude::*;
 use std::{cell::RefCell, hint::black_box, rc::Rc};
 

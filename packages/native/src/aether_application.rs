@@ -318,21 +318,19 @@ impl ApplicationHandler for AetherNativeApplication {
             let closed = self.close_window(window_id);
             self.exit_if_last_window_closed(event_loop, closed);
         } else {
-            if let WindowEvent::Focused(focused) = &event {
-                if let Some(window) = self.inner.windows.get_mut(&window_id) {
-                    window
-                        .downcast_doc_mut::<AetherDocument>()
-                        .inner
-                        .borrow_mut()
-                        .set_window_focused(*focused);
-                }
+            if let WindowEvent::Focused(focused) = &event
+                && let Some(window) = self.inner.windows.get_mut(&window_id)
+            {
+                window
+                    .downcast_doc_mut::<AetherDocument>()
+                    .inner
+                    .borrow_mut()
+                    .set_window_focused(*focused);
             }
             let poll_after_redraw = matches!(event, WindowEvent::RedrawRequested);
             self.inner.window_event(event_loop, window_id, event);
-            if poll_after_redraw {
-                if let Some(window) = self.inner.windows.get_mut(&window_id) {
-                    window.poll();
-                }
+            if poll_after_redraw && let Some(window) = self.inner.windows.get_mut(&window_id) {
+                window.poll();
             }
         }
     }

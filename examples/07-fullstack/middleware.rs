@@ -15,8 +15,8 @@ fn main() {
 
     #[cfg(feature = "server")]
     aether::serve(|| async move {
-        use axum::{extract::Request, middleware::Next};
         use aether::server::axum;
+        use axum::{extract::Request, middleware::Next};
 
         Ok(aether::server::router(app)
             // we can apply a layer to the entire router using axum's `.layer` method

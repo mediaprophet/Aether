@@ -240,17 +240,17 @@ impl Widget for ChoraFrameWidget {
         {
             self.image = None;
         }
-        if let Some(frame) = self.client.take_frame() {
-            if frame.stamp == stamp {
-                let image = ImageData {
-                    data: peniko::Blob::new(Arc::new(frame.rgba)),
-                    format: ImageFormat::Rgba8,
-                    alpha_type: self.alpha,
-                    width: frame.width,
-                    height: frame.height,
-                };
-                self.image = Some((stamp, ImageBrush::new(image)));
-            }
+        if let Some(frame) = self.client.take_frame()
+            && frame.stamp == stamp
+        {
+            let image = ImageData {
+                data: peniko::Blob::new(Arc::new(frame.rgba)),
+                format: ImageFormat::Rgba8,
+                alpha_type: self.alpha,
+                width: frame.width,
+                height: frame.height,
+            };
+            self.image = Some((stamp, ImageBrush::new(image)));
         }
         // begin_capture rejects a second request while its frame is in flight.
         if let Some(next) = self.capture_id.checked_add(1) {

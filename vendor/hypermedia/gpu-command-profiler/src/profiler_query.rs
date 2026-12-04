@@ -1,7 +1,7 @@
 use std::{ops::Range, thread::ThreadId};
 
 use crate::profiler::{
-    GpuTimerQueryTreeHandle, QueryPairUsageState, ROOT_QUERY_HANDLE, ReservedTimerQueryPair,
+    GpuTimerQueryTreeHandle, QueryPairUsageState, ReservedTimerQueryPair, ROOT_QUERY_HANDLE,
 };
 
 /// The result of a gpu timer scope.

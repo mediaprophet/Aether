@@ -219,38 +219,6 @@ fn linux_bundle_root(executable: &Path, product_name: Option<&str>) -> Option<Pa
     candidate.is_dir().then_some(candidate)
 }
 
-#[cfg(test)]
-mod root_tests {
-    use super::*;
-
-    #[test]
-    fn linux_bundle_discovery_never_selects_an_unrelated_application() {
-        let root = std::env::temp_dir().join(format!(
-            "aether-bundle-root-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        std::fs::create_dir(&root).unwrap();
-        std::fs::create_dir_all(root.join("lib/unrelated/assets")).unwrap();
-        let executable = root.join("bin/aether-demo");
-        assert!(linux_bundle_root(&executable, None).is_none());
-        std::fs::create_dir_all(root.join("lib/aether-demo/assets")).unwrap();
-        assert_eq!(
-            linux_bundle_root(&executable, None),
-            Some(root.join("lib/aether-demo"))
-        );
-        assert_eq!(
-            linux_bundle_root(&executable, Some("unrelated")),
-            Some(root.join("lib/unrelated"))
-        );
-        assert!(linux_bundle_root(&executable, Some("../unrelated")).is_none());
-        assert!(linux_bundle_root(&executable, Some("")).is_none());
-    }
-}
-
 // Infer from exactly the bytes being returned; do not reopen a checked path.
 fn get_mime_from_bytes(path: &Path, body: &[u8]) -> &'static str {
     if path.extension().is_some_and(|ext| ext == "svg") {
@@ -366,4 +334,36 @@ fn to_java_load_asset_bounded(
         }
     };
     load().transpose()
+}
+
+#[cfg(test)]
+mod root_tests {
+    use super::*;
+
+    #[test]
+    fn linux_bundle_discovery_never_selects_an_unrelated_application() {
+        let root = std::env::temp_dir().join(format!(
+            "aether-bundle-root-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        std::fs::create_dir_all(root.join("lib/unrelated/assets")).unwrap();
+        let executable = root.join("bin/aether-demo");
+        assert!(linux_bundle_root(&executable, None).is_none());
+        std::fs::create_dir_all(root.join("lib/aether-demo/assets")).unwrap();
+        assert_eq!(
+            linux_bundle_root(&executable, None),
+            Some(root.join("lib/aether-demo"))
+        );
+        assert_eq!(
+            linux_bundle_root(&executable, Some("unrelated")),
+            Some(root.join("lib/unrelated"))
+        );
+        assert!(linux_bundle_root(&executable, Some("../unrelated")).is_none());
+        assert!(linux_bundle_root(&executable, Some("")).is_none());
+    }
 }

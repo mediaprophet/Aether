@@ -177,7 +177,9 @@ fn main() {
                     reason: ReplyError::Cancelled,
                 }
             }
-            Control::SetFocus { focused: next_focus } => {
+            Control::SetFocus {
+                focused: next_focus,
+            } => {
                 if mode == FixtureMode::InteractiveEcho && current_stamp == Some(stamp) {
                     if !next_focus && composing {
                         composing = false;

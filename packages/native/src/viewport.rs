@@ -525,4 +525,3 @@ impl Widget for EtalonVectorWidget {
         scene
     }
 }
-

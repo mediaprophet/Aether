@@ -1,11 +1,11 @@
 use crate::FullstackState;
+use aether_fullstack_core::FullstackContext;
 use axum::{
     body::Body,
     extract::{Request, State},
     response::Response,
     routing::MethodRouter,
 };
-use aether_fullstack_core::FullstackContext;
 use http::{Method, StatusCode};
 use std::{pin::Pin, prelude::rust_2024::Future};
 

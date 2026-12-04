@@ -22,7 +22,10 @@ fn fixture_executable() -> PathBuf {
         "transport_fixture"
     };
     let candidate = exe.parent().unwrap().parent().unwrap().join(name);
-    assert!(candidate.is_file(), "missing fixture binary at {candidate:?}");
+    assert!(
+        candidate.is_file(),
+        "missing fixture binary at {candidate:?}"
+    );
     candidate
 }
 
@@ -141,12 +144,7 @@ fn real_pipe_interactive_pointer_key_focus_ime_and_navigation_invalidation() {
         )
         .unwrap();
     client
-        .send_ime(
-            stamp,
-            WireImeEvent::Commit {
-                text: "日".into(),
-            },
-        )
+        .send_ime(stamp, WireImeEvent::Commit { text: "日".into() })
         .unwrap();
     client
         .send_ime(
@@ -293,7 +291,10 @@ fn real_pipe_denies_untrusted_origins_and_reaps_crashed_child() {
         wait_until(|| {
             while let Some(ev) = client.take_event() {
                 if let Control::PageRequest {
-                    id, caller, channel, ..
+                    id,
+                    caller,
+                    channel,
+                    ..
                 } = ev.message
                 {
                     assert_eq!(ev.stamp.generation, nav.generation);
@@ -315,7 +316,12 @@ fn real_pipe_denies_untrusted_origins_and_reaps_crashed_child() {
         });
         let frame = frame.unwrap();
         assert_eq!(frame.stamp, stamp);
-        assert!(frame.rgba.chunks_exact(4).all(|px| px == [68, 85, 102, 255]));
+        assert!(
+            frame
+                .rgba
+                .chunks_exact(4)
+                .all(|px| px == [68, 85, 102, 255])
+        );
     }
 
     client

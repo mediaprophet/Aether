@@ -28,9 +28,9 @@
           };
           lib = pkgs.lib;
           # Keep in sync with `rust_stable` in .github/workflows/main.yml
-          # (the workspace also declares rust-version = "1.93.0", so anything
-          # below 1.93 will fail to build).
-          rustToolchain = pkgs.rust-bin.stable."1.94.0".default.override {
+          # (the workspace also declares rust-version = "1.99.0", so anything
+          # below 1.99 will fail to build).
+          rustToolchain = pkgs.rust-bin.stable."1.99.1".default.override {
             extensions = [
               "rust-src"
               "rust-analyzer"

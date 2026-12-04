@@ -1,14 +1,10 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
 // SPDX-License-Identifier: MIT
 use crate::Color;
+use aether_native::DeviceHandle;
 use anyrender::{PaintRef, PaintScene, RenderContext, ResourceId};
 use blitz_dom::Widget;
 use blitz_dom::node::ComputedStyles;
-use aether_native::DeviceHandle;
-use peniko::kurbo::{Affine, Rect};
-use peniko::{Fill, ImageBrush, ImageSampler};
-use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::Instant;
 use etalon::{
     CommandEncoderDescriptor, Device, Extent3d, FragmentState, LoadOp, MultisampleState,
     Operations, PipelineLayoutDescriptor, PrimitiveState, Queue, RenderPassColorAttachment,
@@ -16,6 +12,10 @@ use etalon::{
     ShaderSource, StoreOp, Texture, TextureDescriptor, TextureDimension, TextureFormat,
     TextureUsages, TextureViewDescriptor, VertexState,
 };
+use peniko::kurbo::{Affine, Rect};
+use peniko::{Fill, ImageBrush, ImageSampler};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::Instant;
 
 pub struct DemoWidget {
     state: DemoRendererState,

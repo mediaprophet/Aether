@@ -2,12 +2,12 @@
 #![doc(html_logo_url = "https://avatars.githubusercontent.com/u/79236386")]
 #![doc(html_favicon_url = "https://avatars.githubusercontent.com/u/79236386")]
 
-use convert_case::{Case, Casing};
 use aether_html::{map_html_attribute_to_rsx, map_html_element_to_rsx};
 use aether_rsx::{
     Attribute, AttributeName, AttributeValue, BodyNode, CallBody, Component, Element, ElementName,
     HotLiteral, TemplateBody, TextNode,
 };
+use convert_case::{Case, Casing};
 pub use html_parser::{Dom, Node};
 use htmlentity::entity::ICodedDataTrait;
 use proc_macro2::{Ident, Span};

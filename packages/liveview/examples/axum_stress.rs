@@ -1,5 +1,5 @@
-use axum::{Router, extract::ws::WebSocketUpgrade, response::Html, routing::get};
 use aether::prelude::*;
+use axum::{Router, extract::ws::WebSocketUpgrade, response::Html, routing::get};
 
 fn app() -> Element {
     let mut state = use_signal(|| 0);

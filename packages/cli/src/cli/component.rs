@@ -5,11 +5,11 @@ use std::{
 };
 
 use crate::{AetherConfig, Result, StructuredOutput, Workspace, verbosity_or_default};
-use anyhow::{Context, bail};
-use clap::Parser;
 use aether_component_manifest::{
     CargoDependency, Component, ComponentDependency, component_manifest_schema,
 };
+use anyhow::{Context, bail};
+use clap::Parser;
 use git2::Repository;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

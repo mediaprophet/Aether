@@ -2,6 +2,7 @@ use crate::{
     BuildId, BuildStage, BuilderUpdate, BundleFormat, Result, TraceSrc, config::WebHttpsConfig,
     serve::ServeUpdate,
 };
+use aether_devtools_types::{DevserverMsg, HotReloadMsg};
 use anyhow::{Context, bail};
 use axum::{
     Extension, Router,
@@ -18,7 +19,6 @@ use axum::{
     response::IntoResponse,
     routing::{get, get_service},
 };
-use aether_devtools_types::{DevserverMsg, HotReloadMsg};
 use futures_channel::mpsc::{UnboundedReceiver, UnboundedSender};
 use futures_util::{
     StreamExt, future,

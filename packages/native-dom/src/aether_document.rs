@@ -219,7 +219,7 @@ impl AetherDocument {
             if inner.get_node(node_id).is_none() {
                 return false;
             }
-            let _ = inner.scroll_into_view(
+            inner.scroll_into_view(
                 node_id,
                 blitz_dom::ScrollBehavior::Instant,
                 blitz_dom::ScrollLogicalPosition::Nearest,

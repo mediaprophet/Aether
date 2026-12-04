@@ -4638,6 +4638,7 @@ dependencies = [
 [[package]]
 name = "etalon"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -4665,6 +4666,7 @@ dependencies = [
 [[package]]
 name = "etalon-core"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -4699,6 +4701,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-apple"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-hal",
 ]
@@ -4706,6 +4709,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-emscripten"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-hal",
 ]
@@ -4713,6 +4717,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-linux-android-bsd"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-hal",
 ]
@@ -4720,6 +4725,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-wasm"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-hal",
 ]
@@ -4727,6 +4733,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-windows"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-hal",
 ]
@@ -4734,6 +4741,7 @@ dependencies = [
 [[package]]
 name = "etalon-hal"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -4785,6 +4793,7 @@ dependencies = [
 [[package]]
 name = "etalon-naga-bridge"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "etalon-types",
  "naga",
@@ -4793,6 +4802,7 @@ dependencies = [
 [[package]]
 name = "etalon-sync"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -4805,6 +4815,7 @@ dependencies = [
 [[package]]
 name = "etalon-types"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -6769,8 +6780,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "gpu-command-profiler"
+version = "0.28.0"
+dependencies = [
+ "etalon",
+ "parking_lot",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "gpu-device-context"
 version = "0.10.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "etalon",
  "futures-intrusive",
@@ -9413,6 +9434,7 @@ dependencies = [
 [[package]]
 name = "naga"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -9437,6 +9459,7 @@ dependencies = [
 [[package]]
 name = "naga-types"
 version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
 dependencies = [
  "bytemuck",
  "hashbrown 0.17.1",
@@ -10866,6 +10889,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 [[package]]
 name = "pixel-buffer-output"
 version = "0.17.2"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -10878,6 +10902,7 @@ dependencies = [
 [[package]]
 name = "pixel-window-render-adapter"
 version = "0.9.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -15087,6 +15112,7 @@ dependencies = [
  "bytemuck",
  "etalon",
  "futures-intrusive",
+ "gpu-command-profiler",
  "log",
  "peniko",
  "png 0.18.1",
@@ -15111,6 +15137,7 @@ dependencies = [
 [[package]]
 name = "vector-cpu-render-adapter"
 version = "0.18.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "anyrender",
  "bytemuck",
@@ -15128,6 +15155,7 @@ dependencies = [
 [[package]]
 name = "vector-gpu-render-adapter"
 version = "0.15.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -15145,6 +15173,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-render-adapter"
 version = "0.11.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -15164,6 +15193,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-renderer"
 version = "0.3.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -15178,6 +15208,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-shaders"
 version = "0.3.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "naga",
  "wesl",
@@ -15189,6 +15220,7 @@ dependencies = [
 [[package]]
 name = "vector-skia-render-adapter"
 version = "0.12.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
 dependencies = [
  "anyrender",
  "ash",
@@ -17303,79 +17335,3 @@ checksum = "29ce2c8a9384ad323cf564b67da86e21d3cfdff87908bc1223ed5c99bc792713"
 dependencies = [
  "zune-core",
 ]
-
-[[patch.unused]]
-name = "gpu-command-profiler"
-version = "0.28.0"
-
-[[patch.unused]]
-name = "etalon-agent"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-diagnostics"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-inference"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-inference-contract"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-inference-kernel"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-inference-lab"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-model"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-model-io"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-nquin"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-render"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-resources"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-sense-core"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-signal"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-sim"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-tensor"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-vibe"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-wasm"
-version = "0.0.3"
-
-[[patch.unused]]
-name = "etalon-wgsl-forge"
-version = "0.0.3"

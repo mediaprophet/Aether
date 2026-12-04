@@ -1,8 +1,8 @@
 #![allow(non_snake_case)]
 
+use aether::prelude::*;
 use components::home::Home;
 use components::loading::ChildrenOrLoading;
-use aether::prelude::*;
 
 mod components {
     pub mod error;

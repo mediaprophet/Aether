@@ -127,10 +127,10 @@
 //! a server function. More advanced examples can be found in this folder showcasing custom data types,
 //! error handling, websockets, and more.
 
-use axum_core::response::IntoResponse;
 use aether::prelude::*;
 use aether_fullstack::FromResponse;
 use aether_fullstack::http::StatusCode;
+use axum_core::response::IntoResponse;
 use serde::{Deserialize, Serialize};
 
 fn main() {

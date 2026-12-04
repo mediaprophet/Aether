@@ -1,7 +1,7 @@
 use super::*;
 use crate::{Result, StructuredOutput};
-use anyhow::bail;
 use aether_rsx::{BodyNode, CallBody, TemplateBody};
+use anyhow::bail;
 
 /// Translate some source file into Aether code
 #[derive(Clone, Debug, Parser)]

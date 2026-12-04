@@ -1,7 +1,7 @@
 use super::{check::collect_rs_files, *};
 use crate::Workspace;
-use anyhow::{Context, bail};
 use aether_autofmt::{IndentOptions, IndentType};
+use anyhow::{Context, bail};
 use rayon::prelude::*;
 use std::{borrow::Cow, fs, path::Path};
 

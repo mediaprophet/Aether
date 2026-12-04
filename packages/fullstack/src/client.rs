@@ -1,8 +1,8 @@
 #![allow(unreachable_code)]
 
 use crate::{StreamingError, reqwest_error_to_request_error};
-use bytes::Bytes;
 use aether_fullstack_core::RequestError;
+use bytes::Bytes;
 use futures::Stream;
 use futures::{TryFutureExt, TryStreamExt};
 use headers::{ContentType, Header};
@@ -643,8 +643,8 @@ mod native {
 #[cfg(feature = "web")]
 mod browser {
     use crate::{ClientResponseDriver, StreamingError};
-    use bytes::Bytes;
     use aether_fullstack_core::RequestError;
+    use bytes::Bytes;
     use futures::{Stream, StreamExt};
     use http::{HeaderMap, StatusCode};
     use js_sys::Uint8Array;

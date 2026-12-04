@@ -89,16 +89,16 @@ pub fn launch_virtual_dom_blocking(virtual_dom: VirtualDom, mut desktop_config: 
                 UserWindowEvent::Shutdown => app.control_flow = tao::event_loop::ControlFlow::Exit,
 
                 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
-                UserWindowEvent::GlobalHotKeyEvent(evnt) => app.handle_global_hotkey(evnt),
+                UserWindowEvent::GlobalHotKeyEvent(evt) => app.handle_global_hotkey(evt),
 
                 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
-                UserWindowEvent::MudaMenuEvent(evnt) => app.handle_menu_event(evnt),
+                UserWindowEvent::MudaMenuEvent(evt) => app.handle_menu_event(evt),
 
                 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
-                UserWindowEvent::TrayMenuEvent(evnt) => app.handle_tray_menu_event(evnt),
+                UserWindowEvent::TrayMenuEvent(evt) => app.handle_tray_menu_event(evt),
 
                 #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
-                UserWindowEvent::TrayIconEvent(evnt) => app.handle_tray_icon_event(evnt),
+                UserWindowEvent::TrayIconEvent(evt) => app.handle_tray_icon_event(evt),
 
                 #[cfg(all(feature = "devtools", debug_assertions))]
                 UserWindowEvent::HotReloadEvent(msg) => app.handle_hot_reload_msg(msg),

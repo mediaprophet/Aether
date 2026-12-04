@@ -120,8 +120,8 @@ impl EmfFieldCell {
             self.stokes_v,
         ];
         let mut bytes = [0u8; EMF_CELL_BYTES];
-        for (slot, lane) in bytes.chunks_exact_mut(4).zip(lanes) {
-            slot.copy_from_slice(&lane.to_le_bytes());
+        for (slot, lane) in bytes.as_chunks_mut::<4>().0.iter_mut().zip(lanes) {
+            *slot = lane.to_le_bytes();
         }
         bytes
     }
@@ -186,7 +186,7 @@ impl EmfFieldCell {
         let photopic_r =
             (3.240_454_2 * xyz[0] - 1.537_138_5 * xyz[1] - 0.498_531_4 * xyz[2]).max(0.0);
         let photopic_g =
-            (-0.969_266_0 * xyz[0] + 1.876_010_8 * xyz[1] + 0.041_556_0 * xyz[2]).max(0.0);
+            (-0.969_266 * xyz[0] + 1.876_010_8 * xyz[1] + 0.041_556_0 * xyz[2]).max(0.0);
         let photopic_b =
             (0.055_643_4 * xyz[0] - 0.204_025_9 * xyz[1] + 1.057_225_2 * xyz[2]).max(0.0);
 
@@ -197,8 +197,7 @@ impl EmfFieldCell {
                 (photopic_b * amp).clamp(0.0, 1.0),
             ],
             HudEmfStandpoint::HumanScotopic => {
-                let rod_y =
-                    (0.165 * photopic_r + 0.695 * photopic_g + 0.340 * photopic_b) * amp;
+                let rod_y = (0.165 * photopic_r + 0.695 * photopic_g + 0.340 * photopic_b) * amp;
                 let rod = rod_y.clamp(0.0, 1.0);
                 [
                     (0.72 * rod).clamp(0.0, 1.0),
@@ -333,9 +332,9 @@ impl HolographicNodeGpu {
             self.connection_endpoint,
             self.emissive_color,
         ];
-        for (slot, lane) in bytes.chunks_exact_mut(16).zip(lanes) {
-            for (word, axis) in slot.chunks_exact_mut(4).zip(lane) {
-                word.copy_from_slice(&axis.to_le_bytes());
+        for (slot, lane) in bytes.as_chunks_mut::<16>().0.iter_mut().zip(lanes) {
+            for (word, axis) in slot.as_chunks_mut::<4>().0.iter_mut().zip(lane) {
+                *word = axis.to_le_bytes();
             }
         }
         bytes
@@ -502,6 +501,10 @@ impl UiLayoutTree {
 
     pub fn len(&self) -> usize {
         self.count
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.count == 0
     }
 
     pub fn add_node(
@@ -839,7 +842,9 @@ mod tests {
                 ..EmfFieldCell::default()
             })
             .unwrap();
-        substrate.push_holo_node(HolographicNodeGpu::default()).unwrap();
+        substrate
+            .push_holo_node(HolographicNodeGpu::default())
+            .unwrap();
         assert_eq!(
             substrate.pack_emf_cells().len(),
             MAX_EMF_CELLS * EMF_CELL_BYTES
@@ -885,7 +890,10 @@ mod tests {
             )
             .expect("scotopic standpoint must be permitted on VIS_ONLY");
         assert!(photopic[3] > 0.0);
-        assert!(scotopic[2] >= scotopic[0], "Purkinje shift biases toward blue-green");
+        assert!(
+            scotopic[2] >= scotopic[0],
+            "Purkinje shift biases toward blue-green"
+        );
 
         for refused in [
             HudEmfStandpoint::PollinatorUvTrichromat,
