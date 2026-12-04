@@ -98,7 +98,8 @@ pub use hooks::{document_zoom, set_document_zoom, use_back_button, use_window_ev
 #[cfg(any(feature = "vello", feature = "vello-hybrid"))]
 pub use viewport::EtalonFrameContext;
 pub use emf_hud_substrate::{
-    EtalonEmfUiSubstrate, EmfFieldCell, HudVertex, UiLayoutTree, MAX_EMF_CELLS, MAX_UI_NODES,
+    EmfFieldCell, EtalonEmfUiSubstrate, HudEmfStandpoint, HudEpistemicClass, HudVertex,
+    UiLayoutTree, MAX_EMF_CELLS, MAX_UI_NODES,
 };
 pub use viewport::{
     EtalonSurfaceDelegate, EtalonSurfaceError, EtalonSurfaceWidget, EtalonVectorDelegate,

@@ -366,3 +366,24 @@ qualification follows. Preserve that evidence and refresh the receipt for the
 next execution. [Intake 1](../implementation/UPSTREAM-INTEGRATION-REGISTER.md)
 records exact artifacts, source drift and the isolated-lock standalone host test
 procedure. Root shipping pins and frozen v4 remain unchanged.
+
+## 4 December 2026 — Etalon 0.0.3, EMF-first substrate and 432-morphism alignment
+
+Workspace manifests across `etalon`, `qualiaDB`, `hypermedia-production`, `Aether`
+and `synth` are aligned onto `etalon = "0.0.3"` (`windows 0.62.2` lock alignment)
+and `hypermedia` provider `SemVer64(0, 3, 0, 0)` (`432` operations / `432`
+morphisms / `1,296` parity-sealed `NQuin48` triples). In `packages/native`,
+`emf_hud_substrate.rs` adds `HudEmfStandpoint` and `HudEpistemicClass` lazy RGBA
+projection with fail-closed `VisOnlyRgbPrior` refusal for non-visible standpoints.
+
+Executed local checks in this pass:
+
+- `cargo test -p aether-native --no-default-features --features vello-cpu-softbuffer --lib -- emf_hud_substrate` (`5/5` passed).
+- `cargo check -p aether-native --no-default-features --features vello-hybrid --lib` (passed against `etalon 0.0.3` and `hypermedia-production` `vector-hybrid-render-adapter`).
+- Sibling substrate unit suites: `etalon-render --features gpu` (`658/658`), `etalon-sim` (`106/106`), `etalon-reconstruct` (`9/9`), `qualia-core-db --features gpu-runtime` (`zero_alloc`, `impostor_section`, `etalon_webgl2_substrate`, `five_band_substrate`), `webizen-render` (`3/3`), and `asset-production-vibe` (`ontology`/`operations_catalog`/`emf_multibackend_ops` `29/29`).
+
+Scope limits: these unit and library checks verify GPU struct layouts, shader
+translation, zero-allocation hot-path guards and substrate contracts; they do not
+close end-to-end native window pixel presentation, device-loss recovery on physical
+hardware, Chora sibling-worker containment, or packaged native application release
+gates, which remain open above.

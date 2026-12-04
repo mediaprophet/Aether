@@ -1,8 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "vendor/hypermedia/vector-compute-shaders",
-    "vendor/hypermedia/vector-compute-renderer",
     "vendor/blitz/blitz-traits",
     "vendor/blitz/blitz-dom",
     "vendor/blitz/blitz-net",
@@ -124,15 +122,55 @@ members = [
     "refract",
 ]
 # Host composition has its own canonical SDK graph and qualification workspace.
-exclude = ["packages/stores/tests/visibility-helper", "packages/qualia-host", "packages/chora-client", "packages/chora-bridge-protocol", "packages/chora-worker", "vendor/hypermedia/gpu-command-profiler"]
+exclude = ["packages/stores/tests/visibility-helper", "packages/qualia-host", "packages/chora-client", "packages/chora-bridge-protocol", "packages/chora-worker", "vendor/hypermedia/gpu-command-profiler", "vendor/hypermedia/vector-compute-shaders", "vendor/hypermedia/vector-compute-renderer"]
 
 
 # Local attributed fixes preserve network and renderer dependency contracts.
 # Dependency consumers must opt in to these patches at their own workspace root.
 [patch."https://github.com/mediaprophet/hypermedia-production.git"]
-vector-compute-shaders = { path = "vendor/hypermedia/vector-compute-shaders" }
-vector-compute-renderer = { path = "vendor/hypermedia/vector-compute-renderer" }
-gpu-command-profiler = { path = "vendor/hypermedia/gpu-command-profiler" }
+vector-compute-shaders = { path = "../hypermedia-production/crates/vector-compute-shaders" }
+vector-compute-renderer = { path = "../hypermedia-production/crates/vector-compute-renderer" }
+gpu-command-profiler = { path = "../hypermedia-production/crates/gpu-command-profiler" }
+gpu-device-context = { path = "../hypermedia-production/crates/gpu-device-context" }
+vector-gpu-render-adapter = { path = "../hypermedia-production/crates/vector-gpu-render-adapter" }
+vector-hybrid-render-adapter = { path = "../hypermedia-production/crates/vector-hybrid-render-adapter" }
+vector-hybrid-renderer = { path = "../hypermedia-production/crates/vector-hybrid-renderer" }
+vector-hybrid-shaders = { path = "../hypermedia-production/crates/vector-hybrid-shaders" }
+vector-cpu-render-adapter = { path = "../hypermedia-production/crates/vector-cpu-render-adapter" }
+vector-skia-render-adapter = { path = "../hypermedia-production/crates/vector-skia-render-adapter" }
+
+[patch."https://github.com/mediaprophet/etalon.git"]
+naga = { path = "../etalon/naga" }
+naga-types = { path = "../etalon/naga-types" }
+etalon = { path = "../etalon/etalon" }
+etalon-hal = { path = "../etalon/etalon-hal" }
+etalon-core = { path = "../etalon/etalon-core" }
+etalon-types = { path = "../etalon/etalon-types" }
+etalon-sync = { path = "../etalon/etalon-sync" }
+etalon-naga-bridge = { path = "../etalon/etalon-naga-bridge" }
+etalon-core-deps-apple = { path = "../etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "../etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "../etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "../etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "../etalon/etalon-core/platform-deps/windows" }
+etalon-diagnostics = { path = "../etalon/crates/etalon-diagnostics" }
+etalon-agent = { path = "../etalon/crates/etalon-agent" }
+etalon-wgsl-forge = { path = "../etalon/crates/etalon-wgsl-forge" }
+etalon-nquin = { path = "../etalon/crates/etalon-nquin" }
+etalon-tensor = { path = "../etalon/crates/etalon-tensor" }
+etalon-render = { path = "../etalon/crates/etalon-render" }
+etalon-sim = { path = "../etalon/crates/etalon-sim" }
+etalon-signal = { path = "../etalon/crates/etalon-signal" }
+etalon-wasm = { path = "../etalon/crates/etalon-wasm" }
+etalon-model = { path = "../etalon/crates/etalon-model" }
+etalon-resources = { path = "../etalon/crates/etalon-resources" }
+etalon-inference-kernel = { path = "../etalon/crates/etalon-inference-kernel" }
+etalon-inference = { path = "../etalon/crates/etalon-inference" }
+etalon-inference-contract = { path = "../etalon/crates/etalon-inference-contract" }
+etalon-model-io = { path = "../etalon/crates/etalon-model-io" }
+etalon-inference-lab = { path = "../etalon/crates/etalon-inference-lab" }
+etalon-vibe = { path = "../etalon/crates/etalon-vibe" }
+etalon-sense-core = { path = "../etalon/crates/etalon-sense-core" }
 
 [patch.crates-io]
 blitz-traits = { path = "vendor/blitz/blitz-traits" }
@@ -237,7 +275,7 @@ anyrender_vello_cpu = { package = "vector-cpu-render-adapter", version = "=0.18.
 anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", branch = "0.0.40.8.1" }
 anyrender_skia = { package = "vector-skia-render-adapter", version = "=0.12.0", git = "https://github.com/mediaprophet/hypermedia-production.git", branch = "0.0.40.8.1" }
 etalon-context = { package = "gpu-device-context", version = "=0.10.0", git = "https://github.com/mediaprophet/hypermedia-production.git", branch = "0.0.40.8.1" }
-etalon = { default-features = false, version = "=0.0.2", git = "https://github.com/mediaprophet/etalon.git", rev = "575bab54accf1aafb24f67e9ba810c0f3f745aea" }
+etalon = { default-features = false, version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "575bab54accf1aafb24f67e9ba810c0f3f745aea" }
 vello = { package = "vector-compute-renderer", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", branch = "0.0.40.8.1" }
 winit = { version = "=0.31.0-beta.3" }
 atomic_refcell = "0.1.13"

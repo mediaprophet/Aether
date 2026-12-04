@@ -71,7 +71,7 @@ version = "0.4.29"
 optional = true
 
 [dependencies.naga]
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "575bab54accf1aafb24f67e9ba810c0f3f745aea"
 features = ["wgsl-in"]
@@ -91,7 +91,7 @@ optional = true
 version = "0.4.29"
 
 [build-dependencies.naga]
-version = "=0.0.2"
+version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
 rev = "575bab54accf1aafb24f67e9ba810c0f3f745aea"
 features = ["wgsl-in"]

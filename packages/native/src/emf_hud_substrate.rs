@@ -17,6 +17,30 @@ pub const EMF_CELL_BYTES: usize = 64;
 pub const HOLO_NODE_BYTES: usize = 96;
 pub const NO_UI_NODE: u16 = u16::MAX;
 
+/// Lazy EMF observer standpoint for native HUD cell projection.
+#[repr(u8)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum HudEmfStandpoint {
+    #[default]
+    HumanPhotopicD65 = 0,
+    HumanScotopic = 1,
+    PollinatorUvTrichromat = 2,
+    FalseColorNdvi = 3,
+    ThermalLwIr8To14Um = 4,
+    SwirMoisture1600Nm = 5,
+    StokesDoLP = 6,
+}
+
+/// Epistemic provenance class governing lazy HUD EMF standpoint admission.
+#[repr(u8)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum HudEpistemicClass {
+    #[default]
+    MeasuredEmf = 0,
+    BiophysicalProspect = 1,
+    VisOnlyRgbPrior = 2,
+}
+
 /// Per-cell Q42EMF64 field record (64 bytes = 3 field + 10 manifold + 3 Stokes).
 ///
 /// Layout matches `etalon_render::emf::EmfFieldCell` and `EMF_VOLUMETRIC_WGSL`.
@@ -108,6 +132,166 @@ impl EmfFieldCell {
             + self.stokes_v * self.stokes_v)
             .sqrt();
         (pol_mag / (self.amplitude.abs() + 1.0e-5)).clamp(0.0, 1.0)
+    }
+
+    /// Evaluates normalized CIE 1931 XYZ chromaticity from six spectral bands centered at `sigma`.
+    pub fn cie1931_xyz(&self) -> [f32; 3] {
+        let sigma = if self.recurrence_frequency > 0.0 {
+            self.recurrence_frequency
+        } else {
+            self.phase.abs() % 6.0
+        };
+        let amp = if self.amplitude.is_finite() {
+            self.amplitude.abs()
+        } else {
+            0.0
+        };
+        let mut bands = [0.0f32; 6];
+        for (i, band) in bands.iter_mut().enumerate() {
+            let d = sigma - (i as f32);
+            *band = amp * (-d * d * 0.45).exp();
+        }
+        EtalonEmfUiSubstrate::cie1931_xyz_6band(bands)
+    }
+
+    /// Lazily projects this EMF cell to calibrated linear RGBA `[0.0, 1.0]` for `standpoint`.
+    ///
+    /// Fails closed when `VisOnlyRgbPrior` attempts any non-human-visible standpoint.
+    pub fn project_standpoint_rgba(
+        &self,
+        standpoint: HudEmfStandpoint,
+        epistemic_class: HudEpistemicClass,
+    ) -> Result<[f32; 4], &'static str> {
+        if matches!(epistemic_class, HudEpistemicClass::VisOnlyRgbPrior)
+            && !matches!(
+                standpoint,
+                HudEmfStandpoint::HumanPhotopicD65 | HudEmfStandpoint::HumanScotopic
+            )
+        {
+            return Err("vis_only_epistemic_standpoint_refused");
+        }
+        if !self.epistemic_weight.is_finite() || self.epistemic_weight <= 0.0 {
+            return Ok([0.0, 0.0, 0.0, 0.0]);
+        }
+
+        let amp = if self.amplitude.is_finite() {
+            self.amplitude.abs().clamp(0.0, 4.0)
+        } else {
+            0.0
+        };
+        let gain = amp.min(1.0);
+        let alpha = (self.epistemic_weight.clamp(0.0, 1.0) * (0.1 + 0.9 * gain)).clamp(0.0, 1.0);
+
+        let xyz = self.cie1931_xyz();
+        let photopic_r =
+            (3.240_454_2 * xyz[0] - 1.537_138_5 * xyz[1] - 0.498_531_4 * xyz[2]).max(0.0);
+        let photopic_g =
+            (-0.969_266_0 * xyz[0] + 1.876_010_8 * xyz[1] + 0.041_556_0 * xyz[2]).max(0.0);
+        let photopic_b =
+            (0.055_643_4 * xyz[0] - 0.204_025_9 * xyz[1] + 1.057_225_2 * xyz[2]).max(0.0);
+
+        let rgb = match standpoint {
+            HudEmfStandpoint::HumanPhotopicD65 => [
+                (photopic_r * amp).clamp(0.0, 1.0),
+                (photopic_g * amp).clamp(0.0, 1.0),
+                (photopic_b * amp).clamp(0.0, 1.0),
+            ],
+            HudEmfStandpoint::HumanScotopic => {
+                let rod_y =
+                    (0.165 * photopic_r + 0.695 * photopic_g + 0.340 * photopic_b) * amp;
+                let rod = rod_y.clamp(0.0, 1.0);
+                [
+                    (0.72 * rod).clamp(0.0, 1.0),
+                    (0.94 * rod).clamp(0.0, 1.0),
+                    (1.18 * rod).clamp(0.0, 1.0),
+                ]
+            }
+            HudEmfStandpoint::PollinatorUvTrichromat => {
+                let uv = ((self.frequency.abs() * 1.0e-15).clamp(0.0, 0.7)
+                    + (self.spatial_phase.sin().abs() * 0.3))
+                    .clamp(0.0, 1.0);
+                [
+                    (photopic_g * gain).clamp(0.0, 1.0),
+                    (photopic_b * gain).clamp(0.0, 1.0),
+                    uv,
+                ]
+            }
+            HudEmfStandpoint::FalseColorNdvi => {
+                let nir = (0.5 + 0.5 * self.topological_spin.tanh()).clamp(0.0, 1.0);
+                let red = photopic_r.clamp(0.0, 1.0);
+                let ndvi = ((nir - red) / (nir + red + 1.0e-5)).clamp(-1.0, 1.0);
+                if ndvi >= 0.0 {
+                    let t = (ndvi / 0.85).clamp(0.0, 1.0);
+                    [
+                        0.78 + (0.08 - 0.78) * t,
+                        0.42 + (0.78 - 0.42) * t,
+                        0.14 + (0.24 - 0.14) * t,
+                    ]
+                } else {
+                    let w = (-ndvi).clamp(0.0, 1.0);
+                    [
+                        0.34 + (0.10 - 0.34) * w,
+                        0.32 + (0.28 - 0.32) * w,
+                        0.30 + (0.56 - 0.30) * w,
+                    ]
+                }
+            }
+            HudEmfStandpoint::ThermalLwIr8To14Um => {
+                let t = (gain * 0.4 + self.temporal_decay.abs() * 0.6).clamp(0.0, 1.0);
+                if t < 0.5 {
+                    let s = t * 2.0;
+                    [
+                        0.02 + (0.88 - 0.02) * s,
+                        0.01 + (0.24 - 0.01) * s,
+                        0.12 + (0.08 - 0.12) * s,
+                    ]
+                } else {
+                    let s = (t - 0.5) * 2.0;
+                    [
+                        0.88 + (1.0 - 0.88) * s,
+                        0.24 + (0.99 - 0.24) * s,
+                        0.08 + (0.92 - 0.08) * s,
+                    ]
+                }
+            }
+            HudEmfStandpoint::SwirMoisture1600Nm => {
+                let nir = (0.5 + 0.5 * self.topological_spin.tanh()).clamp(0.0, 1.0);
+                let swir = (0.5 - 0.5 * self.density_threshold.tanh()).clamp(0.0, 1.0);
+                let ndwi = ((nir - swir) / (nir + swir + 1.0e-5)).clamp(0.0, 1.0);
+                [
+                    0.84 + (0.08 - 0.84) * ndwi,
+                    0.44 + (0.58 - 0.44) * ndwi,
+                    0.14 + (0.88 - 0.14) * ndwi,
+                ]
+            }
+            HudEmfStandpoint::StokesDoLP => {
+                let dolp = self.degree_of_polarization();
+                let safe_q = if self.stokes_q.abs() + self.stokes_u.abs() < 1.0e-8 {
+                    1.0e-6
+                } else {
+                    self.stokes_q
+                };
+                let aolp = 0.5 * self.stokes_u.atan2(safe_q);
+                let hue = (aolp * core::f32::consts::FRAC_1_PI).rem_euclid(1.0) * 6.0;
+                let sector = (hue.floor() as i32).rem_euclid(6);
+                let f = hue - hue.floor();
+                let v = 0.25 + 0.75 * dolp;
+                let s = dolp;
+                let p = v * (1.0 - s);
+                let q = v * (1.0 - s * f);
+                let t = v * (1.0 - s * (1.0 - f));
+                match sector {
+                    0 => [v, t, p],
+                    1 => [q, v, p],
+                    2 => [p, v, t],
+                    3 => [p, q, v],
+                    4 => [t, p, v],
+                    _ => [v, p, q],
+                }
+            }
+        };
+
+        Ok([rgb[0], rgb[1], rgb[2], alpha])
     }
 }
 
@@ -585,19 +769,11 @@ impl EtalonEmfUiSubstrate {
     }
 
     pub fn cell_cie_xyz(&self, index: usize) -> [f32; 3] {
-        let cell = self.cells.get(index).copied().unwrap_or_default();
-        let sigma = if cell.recurrence_frequency > 0.0 {
-            cell.recurrence_frequency
-        } else {
-            cell.phase.abs() % 6.0
-        };
-        let mut bands = [0.0f32; 6];
-        for (i, band) in bands.iter_mut().enumerate() {
-            let centre = i as f32;
-            let d = sigma - centre;
-            *band = cell.amplitude.abs() * (-d * d * 0.45).exp();
-        }
-        Self::cie1931_xyz_6band(bands)
+        self.cells
+            .get(index)
+            .copied()
+            .unwrap_or_default()
+            .cie1931_xyz()
     }
 }
 
@@ -680,5 +856,57 @@ mod tests {
             color: [0.0; 4],
         }; 32];
         assert!(substrate.generate_hud_vertices(&mut verts) >= 6);
+    }
+
+    #[test]
+    fn standpoint_projection_supports_photopic_scotopic_stokes_and_refuses_vis_only() {
+        let cell = EmfFieldCell {
+            amplitude: 0.9,
+            recurrence_frequency: 3.0,
+            epistemic_weight: 1.0,
+            topological_spin: 1.2,
+            temporal_decay: 0.5,
+            density_threshold: 0.4,
+            stokes_q: 0.6,
+            stokes_u: 0.3,
+            ..EmfFieldCell::default()
+        };
+
+        let photopic = cell
+            .project_standpoint_rgba(
+                HudEmfStandpoint::HumanPhotopicD65,
+                HudEpistemicClass::VisOnlyRgbPrior,
+            )
+            .expect("photopic standpoint must be permitted on VIS_ONLY");
+        let scotopic = cell
+            .project_standpoint_rgba(
+                HudEmfStandpoint::HumanScotopic,
+                HudEpistemicClass::VisOnlyRgbPrior,
+            )
+            .expect("scotopic standpoint must be permitted on VIS_ONLY");
+        assert!(photopic[3] > 0.0);
+        assert!(scotopic[2] >= scotopic[0], "Purkinje shift biases toward blue-green");
+
+        for refused in [
+            HudEmfStandpoint::PollinatorUvTrichromat,
+            HudEmfStandpoint::FalseColorNdvi,
+            HudEmfStandpoint::ThermalLwIr8To14Um,
+            HudEmfStandpoint::SwirMoisture1600Nm,
+            HudEmfStandpoint::StokesDoLP,
+        ] {
+            assert_eq!(
+                cell.project_standpoint_rgba(refused, HudEpistemicClass::VisOnlyRgbPrior),
+                Err("vis_only_epistemic_standpoint_refused")
+            );
+            assert!(
+                cell.project_standpoint_rgba(refused, HudEpistemicClass::MeasuredEmf)
+                    .is_ok()
+            );
+        }
+
+        let stokes = cell
+            .project_standpoint_rgba(HudEmfStandpoint::StokesDoLP, HudEpistemicClass::MeasuredEmf)
+            .expect("measured EMF admits polarimetric Stokes projection");
+        assert!(stokes[3] > 0.0);
     }
 }
