@@ -511,7 +511,7 @@ jobs:
               continue
             fi
             echo "=== Running Playwright spec: $spec ==="
-            npx playwright test "$spec"
+            npx playwright test "./$spec"
           done
       - uses: actions/upload-artifact@v6
         if: failure()

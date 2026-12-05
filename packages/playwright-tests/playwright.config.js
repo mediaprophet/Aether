@@ -82,6 +82,14 @@ if (!process.env._DX_BUILT) {
 
 module.exports = defineConfig({
   testDir: ".",
+  testMatch:
+    specArgs.length > 0
+      ? new RegExp(
+          `(^|[\\\\/])(${specArgs
+            .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+            .join("|")})$`
+        )
+      : undefined,
   respectGitIgnore: true,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
