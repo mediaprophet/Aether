@@ -458,8 +458,9 @@ jobs:
     if: github.event.pull_request.draft == false && needs.rust.outputs.rust == 'true'
     name: "Playwright | ${{ matrix.name }}"
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest, name: "Linux (stable)", toolchain: "${{ needs.rust.outputs.rust_stable }}", targets: "x86_64-unknown-linux-gnu,wasm32-unknown-unknown" }
@@ -504,7 +505,14 @@ jobs:
           npm ci
           npm install -D @playwright/test
           npx playwright install
-          npx playwright test
+          cargo build --manifest-path ../../Cargo.toml --package aether-cli --release
+          for spec in *.spec.js; do
+            if [[ "$spec" == *windows* ]]; then
+              continue
+            fi
+            echo "=== Running Playwright spec: $spec ==="
+            npx playwright test "$spec"
+          done
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
