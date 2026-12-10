@@ -3,7 +3,7 @@ name = "aether-native-dom"
 version = { workspace = true }
 authors = ["Timothy Charles Holborn <timothy.holborn@gmail.com>"]
 edition = "2024"
-description = "Core headless native renderer for Aether based on blitz"
+description = "Clean-room native DOM/CSS integration for Aether (dom-core + css-cascade + css-layout-bridge)"
 license = "CC-BY-NC-ND-4.0"
 repository = "https://github.com/mediaprophet/Aether"
 homepage = "https://github.com/mediaprophet/Aether"
@@ -12,22 +12,31 @@ keywords = ["dom", "ui", "gui", "react"]
 [features]
 default = ["accessibility", "svg", "system-fonts", "text-transform-icu"]
 
-# DOM features
-svg = ["blitz-dom/svg"]
-floats = ["blitz-dom/floats"]
-accessibility = ["blitz-dom/accessibility"]
-tracing = ["dep:tracing", "blitz-dom/tracing"]
-system-fonts = ["blitz-dom/system-fonts"]
-# complex-scripts: enable dictionary-based line-breaking
-complex-scripts = ["blitz-dom/complex-scripts"]
-autofocus = ["blitz-dom/autofocus"]
-text-transform-icu = ["blitz-dom/text-transform-icu"]
-writing-mode = ["blitz-dom/writing-mode"]
+# DOM capability markers preserved for host compatibility
+svg = []
+floats = []
+accessibility = []
+tracing = ["dep:tracing"]
+system-fonts = []
+complex-scripts = []
+autofocus = []
+woff = []
+text-transform-icu = []
+writing-mode = []
 
 [dependencies]
-# Blitz dependencies
-blitz-dom = { workspace = true, default-features = false, features = ["custom-widget"] }
+# Clean-room browser DOM/CSS/Layout stack (0 MPL-2.0)
+browser-abi = { workspace = true }
+css-selectors = { workspace = true }
+css-cascade = { workspace = true }
+dom-core = { workspace = true }
+layout-fc = { workspace = true }
+css-layout-bridge = { workspace = true }
+
+# Clean-room trait & rendering interop (MIT OR Apache-2.0)
 blitz-traits = { workspace = true }
+anyrender = { workspace = true }
+peniko = { workspace = true }
 
 # Aether core dependencies
 aether-core = { workspace = true }
@@ -35,7 +44,6 @@ aether-html = { workspace = true }
 
 # Windowing & Input
 keyboard-types = { workspace = true }
-
 
 # Other dependencies
 tracing = { workspace = true, optional = true }

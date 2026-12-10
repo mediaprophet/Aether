@@ -38,6 +38,8 @@ pub mod emf_hud_substrate;
 mod event_handlers;
 mod hooks;
 mod link_handler;
+pub mod native_shell;
+pub mod paint_bridge;
 pub mod viewport;
 mod window_role;
 
@@ -70,7 +72,7 @@ pub use peniko::Color;
 #[cfg_attr(docsrs, doc(cfg(target_os = "android")))]
 /// Set the current [`AndroidApp`](android_activity::AndroidApp).
 pub fn set_android_app(app: android_activity::AndroidApp) {
-    blitz_shell::set_android_app(app);
+    native_shell::set_android_app(app);
 }
 
 #[cfg(target_os = "android")]
@@ -78,7 +80,7 @@ pub fn set_android_app(app: android_activity::AndroidApp) {
 /// Get the current [`AndroidApp`](android_activity::AndroidApp).
 /// This will panic if the android activity has not been setup with [`set_android_app`].
 pub fn current_android_app() -> android_activity::AndroidApp {
-    blitz_shell::current_android_app()
+    native_shell::current_android_app()
 }
 
 #[cfg(target_os = "android")]
@@ -91,7 +93,6 @@ pub use {
     etalon_context::DeviceHandle,
 };
 
-pub use blitz_dom::{FontContext, Widget, build_single_font_ctx};
 pub use config::Config;
 pub use emf_hud_substrate::{
     EmfFieldCell, EtalonEmfUiSubstrate, HudEmfStandpoint, HudEpistemicClass, HudVertex,
@@ -110,8 +111,8 @@ pub use winit::dpi::{LogicalSize, PhysicalSize};
 pub use winit::window::WindowAttributes;
 
 use aether_core::{ComponentFunction, Element, VirtualDom, consume_context, use_hook};
-use blitz_shell::{BlitzShellEvent, BlitzShellProxy, WindowConfig};
 use link_handler::AetherNativeNavigationProvider;
+use native_shell::{BlitzShellEvent, BlitzShellProxy, HtmlProvider, WindowConfig};
 use std::any::Any;
 use std::sync::Arc;
 use winit::{
@@ -406,7 +407,7 @@ pub(crate) fn build_window(
 
     #[cfg(feature = "html")]
     let html_parser_provider = {
-        let html_parser = Arc::new(blitz_html::HtmlProvider) as _;
+        let html_parser = Arc::new(HtmlProvider) as Arc<dyn Any + Send + Sync>;
         vdom.provide_root_context(Arc::clone(&html_parser));
         Some(html_parser)
     };

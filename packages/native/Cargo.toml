@@ -3,7 +3,7 @@ name = "aether-native"
 version = { workspace = true }
 authors = ["Timothy Charles Holborn <timothy.holborn@gmail.com>"]
 edition = "2024"
-description = "Native Blitz/Etalon renderer for the Aether toolkit (not an application)"
+description = "Clean-room Native DOM/CSS/Etalon renderer for the Aether toolkit (not an application)"
 license = "CC-BY-NC-ND-4.0"
 repository = "https://github.com/mediaprophet/Aether"
 homepage = "https://github.com/mediaprophet/Aether"
@@ -13,24 +13,19 @@ keywords = ["dom", "ui", "gui", "react"]
 default = ["accessibility", "hot-reload", "net", "html", "svg", "system-fonts", "clipboard", "file-dialog", "vello-hybrid", "woff", "text-transform-icu", "apple-font-embolden"]
 prelude = ["dep:aether-core-macro", "dep:aether-hooks", "dep:aether-signals", "dep:aether-stores", "dep:manganis"]
 
-# DOM features
-svg = ["blitz-dom/svg", "blitz-paint/svg"]
-floats = ["blitz-dom/floats"]
-autofocus = ["blitz-dom/autofocus"]
-system-fonts = ["blitz-dom/system-fonts"]
-# complex-scripts: enable dictionary-based line-breaking
-complex-scripts = ["blitz-dom/complex-scripts"]
-# WOFF/WOFF2 decoder. Default-on so wasm callers (which can't use system fonts)
-# can bundle compressed fonts without extra setup.
-woff = ["blitz-dom/woff"]
-text-transform-icu = ["blitz-dom/text-transform-icu"]
-writing-mode = ["blitz-dom/writing-mode", "aether-native-dom/writing-mode"]
-
-# Shell Features
-clipboard = ["blitz-shell/clipboard"]
-file-dialog = ["blitz-shell/file-dialog"]
-accessibility = ["blitz-shell/accessibility", "blitz-dom/accessibility"]
-data-uri = ["blitz-shell/data-uri"]
+# DOM / Shell capability markers preserved for host compatibility
+svg = ["aether-native-dom/svg"]
+floats = ["aether-native-dom/floats"]
+autofocus = ["aether-native-dom/autofocus"]
+system-fonts = ["aether-native-dom/system-fonts"]
+complex-scripts = ["aether-native-dom/complex-scripts"]
+woff = ["aether-native-dom/woff"]
+text-transform-icu = ["aether-native-dom/text-transform-icu"]
+writing-mode = ["aether-native-dom/writing-mode"]
+clipboard = []
+file-dialog = []
+accessibility = ["aether-native-dom/accessibility"]
+data-uri = []
 
 # Renderer features
 vello = ["dep:anyrender_vello", "dep:etalon-context", "dep:etalon"]
@@ -46,9 +41,9 @@ vello-cpu-base = ["dep:anyrender_vello_cpu"]
 # Software presentation after a native renderer initialization failure.
 gpu-cpu-fallback = ["dep:anyrender_vello_cpu", "anyrender_vello_cpu/softbuffer_window_renderer"]
 
-font-embolden = ["blitz-paint/font-embolden"]
-apple-font-embolden = ["blitz-paint/apple-font-embolden"]
-scrollbars = ["blitz-paint/scrollbars"]
+font-embolden = []
+apple-font-embolden = []
+scrollbars = []
 
 # Browser engine for Aether-hosted apps is Chora (copied-frame sibling worker).
 # Off by default so B1a window/lifecycle does not link the engine or require
@@ -56,34 +51,35 @@ scrollbars = ["blitz-paint/scrollbars"]
 chora = ["dep:aether-chora-client"]
 
 # Other features
-# No-op on wasm32 (blitz_net::Provider needs tokio's threaded runtime); launch_cfg
-# falls back to the in-process AetherNativeNetProvider there.
 net = ["dep:tokio", "dep:blitz-net"]
-html = ["dep:blitz-html"]
+html = []
 
 # Dev
 hot-reload = ["dep:aether-devtools"]
 
 # Debug/Logging
 log-times = ["log-phase-times", "log-frame-times"]
-log-phase-times = ["blitz-dom/log-phase-times"]
+log-phase-times = []
 log-frame-times = [
   "anyrender_vello_cpu?/log_frame_times",
   "anyrender_vello?/log_frame_times",
   "anyrender_vello_hybrid?/log_frame_times",
   "anyrender_skia?/log_frame_times",
 ]
-tracing = ["dep:tracing", "aether-native-dom/tracing", "blitz-shell/tracing", "blitz-dom/tracing", "blitz-html?/tracing", "blitz-net?/tracing"]
+tracing = ["dep:tracing", "aether-native-dom/tracing", "blitz-net?/tracing"]
 
 [dependencies]
-# Blitz dependencies
-blitz-dom = { workspace = true, features = ["custom-widget"] }
-blitz-html = { workspace = true, optional = true }
-# Painting is required by the shell even without SVG. Match the DOM's custom
-# widget support in every renderer profile, including minimal CPU builds.
-blitz-paint = { workspace = true, features = ["custom-widget"] }
+# Clean-room browser DOM/CSS/Layout stack (0 MPL-2.0)
+browser-abi = { workspace = true }
+css-cascade = { workspace = true }
+dom-core = { workspace = true }
+layout-fc = { workspace = true }
+css-layout-bridge = { workspace = true }
+parley = { workspace = true }
+data-url = { workspace = true }
+
+# Clean-room trait interop (MIT OR Apache-2.0)
 blitz-traits = { workspace = true }
-blitz-shell = { workspace = true, features = ["custom-widget"] }
 
 # AnyRender dependencies
 anyrender = { workspace = true }

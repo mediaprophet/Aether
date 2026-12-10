@@ -13,9 +13,9 @@ tracing = ["dep:tracing-subscriber", "aether-native/tracing"]
 
 [dependencies]
 aether-native = { workspace = true }
+aether-native-dom = { workspace = true }
 aether = { workspace = true }
 anyrender = { workspace = true }
-blitz-dom = { workspace = true }
 blitz-traits = { workspace = true }
 peniko = { workspace = true }
 etalon = { workspace = true, default-features = true }

@@ -1,48 +1,46 @@
 # Copyright (c) 2026 Timothy Charles Holborn. Repository licensing applies.
-#
-# RING-FENCE LEAK: this crate declares CC-BY-NC-ND-4.0 and path-depends on MPL
-# Covered Software (`servo` / webizen-WWW-engine). E0 builds the worker binary
-# from C:\github\chora (MPL) and leaves Aether with client + protocol only.
-# See webizenai/docs/planning/05-licence-ring-fence.md.
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 [package]
 name = "aether-chora-worker"
 version = "0.1.0"
 edition = "2024"
 publish = false
 license = "CC-BY-NC-ND-4.0"
-description = "Private-process old-web engine worker for Aether (leak: links MPL servo; E0 moves binary into the engine tree)"
+description = "Clean-room zero-MPL old-web & Qualia worker process for Aether speaking aether-chora-bridge-protocol"
 
 [dependencies]
-# Select the actual engine tree; its inherited Cargo package name is still servo.
-chora = { package = "servo", path = "../../../chora/components/servo", default-features = false, features = ["embedded_library"] }
 protocol = { package = "aether-chora-bridge-protocol", path = "../chora-bridge-protocol" }
-serde_json = "1"
-dpi = "0.1"
+anyrender = "0.14.0"
+browser-abi = { path = "../../../chora/crates/browser-abi" }
+css-cascade = { path = "../../../chora/crates/css-cascade" }
+css-layout-bridge = { path = "../../../chora/crates/css-layout-bridge" }
+dom-core = { path = "../../../chora/crates/dom-core" }
+layout-fc = { path = "../../../chora/crates/layout-fc" }
+net-http3 = { path = "../../../chora/crates/net-http3" }
+peniko = "0.6.1"
+render-vello-etalon = { path = "../../../chora/crates/render-vello-etalon" }
+text-parley = { path = "../../../chora/crates/text-parley" }
+tokio = { version = "1", features = ["rt-multi-thread"] }
 url = "2.5"
-euclid = "0.22"
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_Foundation", "Win32_System_Threading"] }
 
-# The worker must remain outside the native workspace: its SpiderMonkey ICU and
-# Stylo graph cannot be unified with the native text/rendering graph.
 [workspace]
 resolver = "2"
 
-# Retain Chora's attributed af57 source overlay and its reviewed Etalon 8e8 pin.
-[patch."https://github.com/mediaprophet/hypermedia-production.git"]
-vector-compute-renderer = { path = "../../../chora/vendor/hypermedia/crates/vector-compute-renderer" }
-vector-compute-shaders = { path = "../../../chora/vendor/hypermedia/crates/vector-compute-shaders" }
-gpu-command-profiler = { path = "../../../chora/vendor/hypermedia/crates/gpu-command-profiler" }
-
-# Preserve the embedding fork's build requirements across this workspace boundary.
-# In particular the Windows script rlib can exceed 4 GiB at Cargo's default units.
-[profile.dev.package.servo-script]
-codegen-units = 16
-
-[profile.dev.package.crypto-bigint]
-opt-level = 3
-
-[profile.dev.package.tikv-jemalloc-sys]
-opt-level = 1
+[patch."https://github.com/mediaprophet/etalon.git"]
+naga = { path = "../../../etalon/naga" }
+naga-types = { path = "../../../etalon/naga-types" }
+etalon = { path = "../../../etalon/etalon" }
+etalon-hal = { path = "../../../etalon/etalon-hal" }
+etalon-core = { path = "../../../etalon/etalon-core" }
+etalon-types = { path = "../../../etalon/etalon-types" }
+etalon-sync = { path = "../../../etalon/etalon-sync" }
+etalon-naga-bridge = { path = "../../../etalon/etalon-naga-bridge" }
+etalon-core-deps-apple = { path = "../../../etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "../../../etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "../../../etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "../../../etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "../../../etalon/etalon-core/platform-deps/windows" }

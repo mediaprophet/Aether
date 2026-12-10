@@ -32,7 +32,7 @@ use aether_html::{
         InteractionElementOffset, InteractionLocation, ModifiersInteraction, PointerInteraction,
     },
 };
-use blitz_dom::{
+use crate::clean_room_doc::{
     BaseDocument, Node, ScrollBehavior as BlitzScrollBehavior,
     ScrollLogicalPosition as BlitzScrollLogicalPosition,
 };

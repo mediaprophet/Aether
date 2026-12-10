@@ -4,7 +4,6 @@ members = [
     "vendor/hypermedia/vector-compute-shaders",
     "vendor/hypermedia/vector-compute-renderer",
     "vendor/blitz/blitz-traits",
-    "vendor/blitz/blitz-dom",
     "vendor/blitz/blitz-net",
     "packages/aether",
     "packages/core",
@@ -136,7 +135,6 @@ gpu-command-profiler = { path = "vendor/hypermedia/gpu-command-profiler" }
 
 [patch.crates-io]
 blitz-traits = { path = "vendor/blitz/blitz-traits" }
-blitz-dom = { path = "vendor/blitz/blitz-dom" }
 blitz-net = { path = "vendor/blitz/blitz-net" }
 
 [workspace.package]
@@ -223,13 +221,17 @@ const-serialize-macro = { path = "packages/const-serialize-macro", version = "=0
 
 warnings = { version = "0.2.1" }
 
-# blitz / native
-blitz-dom = { version = "=0.3.0-beta.4", default-features = false }
+# clean-room CSS / DOM / layout / blitz-traits
 blitz-net = { version = "=0.3.0-beta.4" }
-blitz-html = { version = "=0.3.0-beta.4" }
-blitz-paint = { version = "=0.3.0-beta.4" }
 blitz-traits = { version = "=0.3.0-beta.4" }
-blitz-shell = { version = "=0.3.0-beta.4", default-features = false }
+browser-abi = { path = "C:/github/chora/crates/browser-abi" }
+css-syntax = { path = "C:/github/chora/crates/css-syntax" }
+css-selectors = { path = "C:/github/chora/crates/css-selectors" }
+css-cascade = { path = "C:/github/chora/crates/css-cascade" }
+dom-core = { path = "C:/github/chora/crates/dom-core" }
+layout-fc = { path = "C:/github/chora/crates/layout-fc" }
+css-layout-bridge = { path = "C:/github/chora/crates/css-layout-bridge" }
+parley = { version = "0.13.0", default-features = false, features = ["system"] }
 peniko = { version = "0.6.1", default-features = false }
 anyrender = { version = "0.14.0" }
 anyrender_vello = { package = "vector-gpu-render-adapter", version = "=0.15.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }

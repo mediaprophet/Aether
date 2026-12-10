@@ -4,11 +4,10 @@
 //! (this example is not really intended to be run as-is, and requires you to fill
 //! in the missing pieces)
 use aether::prelude::*;
-use aether_native_dom::AetherDocument;
+use aether_native::paint_bridge::{PaintTextCache, paint_document_to_scene};
+use aether_native_dom::{AetherDocument, Document as _, DocumentConfig};
 use anyrender_vello::VelloScenePainter;
 use atomic_refcell::AtomicRefCell;
-use blitz_dom::{Document as _, DocumentConfig};
-use blitz_paint::paint_scene;
 use blitz_traits::{
     events::{
         BlitzPointerEvent, BlitzPointerId, MouseEventButton, MouseEventButtons, Point,
@@ -115,15 +114,17 @@ fn main() {
     // Note: the `paint_scene` will work with any implementation of `anyrender::PaintScene`
     // so you could also write your own implementation if you want more control over rendering
     // (i.e. to render a custom renderer instead of Vello)
-    paint_scene(
-        &mut VelloScenePainter::new(&mut scene),
-        &mut aether_doc.inner_mut(),
-        SCALE_FACTOR as f64,
-        WIDTH,
-        HEIGHT,
-        0,
-        0,
-    );
+    let mut text_cache = PaintTextCache::new();
+    {
+        let mut doc_guard = aether_doc.inner_mut();
+        doc_guard.resolve(0.0);
+        paint_document_to_scene(
+            &mut VelloScenePainter::new(&mut scene),
+            &mut doc_guard,
+            SCALE_FACTOR as f64,
+            &mut text_cache,
+        );
+    }
 
     // Render the `vello::Scene` to the Texture using the `VelloRenderer`
     vello_renderer

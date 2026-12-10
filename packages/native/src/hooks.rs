@@ -3,7 +3,7 @@ use crate::event_handlers::{WindowEventHandlers, WinitEventHandlerId};
 use aether_core::{
     Runtime, consume_context, current_scope_id, try_consume_context, use_hook_with_cleanup,
 };
-use blitz_dom::BaseDocument;
+use aether_native_dom::BaseDocument;
 use std::{cell::RefCell, rc::Rc};
 use winit::{
     event::{ElementState, WindowEvent},

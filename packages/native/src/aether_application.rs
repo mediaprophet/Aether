@@ -1,7 +1,7 @@
+use crate::native_shell::{BlitzApplication, BlitzShellProxy, View};
 use aether_core::{ScopeId, provide_context};
 use aether_history::{History, MemoryHistory};
-use blitz_dom::BaseDocument;
-use blitz_shell::{BlitzApplication, BlitzShellProxy, View};
+use aether_native_dom::BaseDocument;
 use std::sync::Arc;
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 use winit::application::ApplicationHandler;

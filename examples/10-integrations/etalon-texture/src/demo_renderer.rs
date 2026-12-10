@@ -3,8 +3,7 @@
 use crate::Color;
 use aether_native::DeviceHandle;
 use anyrender::{PaintRef, PaintScene, RenderContext, ResourceId};
-use blitz_dom::Widget;
-use blitz_dom::node::ComputedStyles;
+use aether_native_dom::{ComputedStyles, Widget};
 use etalon::{
     CommandEncoderDescriptor, Device, Extent3d, FragmentState, LoadOp, MultisampleState,
     Operations, PipelineLayoutDescriptor, PrimitiveState, Queue, RenderPassColorAttachment,

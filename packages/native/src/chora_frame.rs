@@ -9,8 +9,8 @@ use aether_chora_client::{
         WireKeyEvent, WireKeyState, WirePointerEvent, WireWheelEvent,
     },
 };
+use aether_native_dom::{ComputedStyles, Widget};
 use anyrender::{PaintScene, RenderContext, Scene};
-use blitz_dom::{Widget, node::ComputedStyles};
 use blitz_traits::events::{
     BlitzImeEvent, BlitzPointerEvent, BlitzWheelDelta, MouseEventButton, UiEvent,
 };

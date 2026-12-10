@@ -1,228 +1,179 @@
 // Copyright (c) 2026 Timothy Charles Holborn.
 // SPDX-License-Identifier: CC-BY-NC-ND-4.0
-//! Private-pipe Chora compatibility worker. Process separation is not containment.
-use chora::{ChoraBuilder, EmbedderMessageRequest, RenderingContext, WebView, WebViewDelegate};
+//! Private-pipe clean-room Chora worker (zero Servo / zero MPL-2.0).
+//! Speaks `aether-chora-bridge-protocol` over the parent-owned pipe and renders
+//! HTTP/HTTPS/about/qualia documents through the clean-room HTML/CSS/Layout/Etalon-Vello pipeline.
+
+use browser_abi::layout::LayoutSize;
+use css_cascade::media_supports::MediaEnvironment;
+use css_layout_bridge::layout_and_paint_document;
+use dom_core::{DocumentStyleHost, DocumentTree, parse_html_document};
+use layout_fc::types::TextLayoutStyle;
+use net_http3::client::{DEFAULT_WPT_DOCUMENT_ACCEPT, decode_response_text, send_http_request};
+use net_http3::controller::{HttpState, NetworkProfileId};
+use net_http3::tls::TlsConfiguration;
+use peniko::{Blob, FontData};
 use protocol::*;
+use render_vello_etalon::{
+    CompositorRenderer, GlyphRunShaper, RenderBackendPolicy, ShapedFontRun,
+};
 use std::{
-    cell::{Cell, RefCell},
-    collections::HashMap,
     fs::File,
-    rc::Rc,
     sync::mpsc,
     thread,
-    time::{Duration, Instant},
+    time::Duration,
 };
+use text_parley::ParleyShapeEngine;
 
 mod private_input;
 use private_input::input_thread;
 mod private_pipe;
 use private_pipe::private_output;
 
-struct Pending {
+struct ParleyDisplayListShaper {
+    engine: ParleyShapeEngine,
+}
+
+impl ParleyDisplayListShaper {
+    fn new() -> Self {
+        Self {
+            engine: ParleyShapeEngine::new(),
+        }
+    }
+}
+
+impl GlyphRunShaper for ParleyDisplayListShaper {
+    fn shape_run(&mut self, text: &str, font_size_px: f32) -> Vec<ShapedFontRun> {
+        let style = TextLayoutStyle {
+            font_size_px,
+            line_height_px: (font_size_px * 1.25).max(font_size_px),
+            ..Default::default()
+        };
+        let shaped = self.engine.shape_text(text, &style, None);
+        let mut out = Vec::new();
+        for line in shaped.lines {
+            for run in line.runs {
+                let blob: Blob<u8> = Blob::from(run.font_bytes.to_vec());
+                let font = FontData::new(blob, run.font_index);
+                let glyphs = run
+                    .glyphs
+                    .into_iter()
+                    .map(|g| anyrender::Glyph {
+                        id: g.glyph_id,
+                        x: g.x,
+                        y: g.y,
+                    })
+                    .collect();
+                out.push(ShapedFontRun {
+                    font,
+                    font_size: run.font_size_px,
+                    normalized_coords: run.normalized_coords,
+                    glyphs,
+                });
+            }
+        }
+        out
+    }
+}
+
+struct WorkerState {
     stamp: RouteStamp,
-    deadline: Instant,
-    request: EmbedderMessageRequest,
+    sequence: Sequence,
+    output: File,
+    capture: Option<u64>,
+    frame_available: bool,
+    failed: bool,
+    dimensions: (u32, u32),
+    scroll_y: f32,
+    focused: bool,
+    current_html: String,
+    tree: DocumentTree,
 }
-struct Delegate {
-    stamp: Cell<RouteStamp>,
-    sequence: Rc<RefCell<Sequence>>,
-    output: Rc<RefCell<File>>,
-    active: Cell<bool>,
-    pending: RefCell<HashMap<Nonce, Pending>>,
-    capture: Cell<Option<u64>>,
-    frame_available: Cell<bool>,
-    failed: Cell<bool>,
-}
-impl Delegate {
-    fn new(
-        stamp: RouteStamp,
-        output: Rc<RefCell<File>>,
-        sequence: Rc<RefCell<Sequence>>,
-    ) -> Rc<Self> {
-        Rc::new(Self {
-            stamp: Cell::new(stamp),
+
+impl WorkerState {
+    fn new(stamp: RouteStamp, output: File) -> Self {
+        let initial_html = "<!doctype html><html><body style=\"margin:0;background:#ffffff;\"></body></html>".to_string();
+        let tree = parse_html_document(&initial_html);
+        Self {
+            stamp,
+            sequence: Sequence::default(),
             output,
-            sequence,
-            active: Cell::new(true),
-            pending: RefCell::new(HashMap::new()),
-            capture: Cell::new(None),
-            frame_available: Cell::new(false),
-            failed: Cell::new(false),
-        })
+            capture: None,
+            frame_available: true,
+            failed: false,
+            dimensions: (1, 1),
+            scroll_y: 0.0,
+            focused: false,
+            current_html: initial_html,
+            tree,
+        }
     }
-    fn retire(&self) {
-        self.active.set(false);
-        self.frame_available.set(false);
-        self.cancel_all(ReplyError::Cancelled);
-    }
-    fn send(&self, message: Control) {
-        let result = self.sequence.borrow_mut().next().and_then(|sequence| {
+
+    fn send(&mut self, message: Control) {
+        let result = self.sequence.next().and_then(|sequence| {
             write_message(
-                &mut *self.output.borrow_mut(),
+                &mut self.output,
                 &WireMessage::Control(ControlEnvelope {
-                    stamp: self.stamp.get(),
+                    stamp: self.stamp,
                     sequence,
                     message,
                 }),
             )
         });
         if result.is_err() {
-            self.failed.set(true);
+            self.failed = true;
         }
     }
-    fn cancel_all(&self, reason: ReplyError) {
-        self.capture.set(None);
-        let requests = std::mem::take(&mut *self.pending.borrow_mut());
-        for (_, pending) in requests {
-            pending.request.respond(Err(engine_error(reason)));
-        }
+}
+
+fn fetch_document_html(rt: &tokio::runtime::Runtime, http: &HttpState, target: &str) -> Result<String, String> {
+    if target == "about:blank" {
+        return Ok("<!doctype html><html><body style=\"margin:0;background:#ffffff;\"></body></html>".to_string());
     }
-    fn expire(&self) {
-        let now = Instant::now();
-        let ids: Vec<_> = self
-            .pending
-            .borrow()
-            .iter()
-            .filter(|(_, p)| p.deadline <= now || p.request.is_cancelled())
-            .map(|(id, _)| *id)
-            .collect();
-        for id in ids {
-            let pending = self.pending.borrow_mut().remove(&id);
-            if let Some(pending) = pending {
-                let reason = if pending.request.is_cancelled() {
-                    ReplyError::Cancelled
-                } else {
-                    ReplyError::TimedOut
-                };
-                pending.request.respond(Err(engine_error(reason)));
-                self.send(Control::Cancel { id, reason });
+    if target.starts_with("qualia://") {
+        return Ok(format!(
+            "<!doctype html><html><body style=\"margin:0;background:#0f172a;color:#e2e8f0;padding:24px;\"><h1>Chora Clean-Room Worker</h1><p>Route: {target}</p></body></html>"
+        ));
+    }
+    let snapshot = http.snapshot();
+    let req_headers = vec![
+        ("accept".to_string(), DEFAULT_WPT_DOCUMENT_ACCEPT.to_string()),
+        (
+            "user-agent".to_string(),
+            "ChoraWorker/0.1 (Clean-Room Rust; Etalon; +qualia)".to_string(),
+        ),
+    ];
+    rt.block_on(async {
+        let mut current = target.to_string();
+        for _ in 0..5 {
+            let resp = send_http_request(&snapshot, &current, "GET", &req_headers, None)
+                .await
+                .map_err(|e| format!("HTTP fetch '{current}' failed: {e}"))?;
+            if matches!(resp.status, 301 | 302 | 303 | 307 | 308)
+                && let Some((_, loc)) = resp
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case("location"))
+            {
+                let base = url::Url::parse(&current).map_err(|e| format!("bad base URL: {e}"))?;
+                current = base
+                    .join(loc)
+                    .map_err(|e| format!("bad redirect '{loc}': {e}"))?
+                    .to_string();
+                continue;
             }
+            let ct = resp
+                .headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case("content-type"))
+                .map(|(_, v)| v.as_str());
+            let (text, _) = decode_response_text(ct, &resp.body);
+            return Ok(text);
         }
-    }
+        Err(format!("too many redirects fetching '{target}'"))
+    })
 }
-impl WebViewDelegate for Delegate {
-    fn notify_closed(&self, _: WebView) {
-        if !self.active.get() {
-            return;
-        }
-        self.retire();
-        self.failed.set(true);
-        self.send(Control::Stopped);
-    }
-    fn notify_crashed(&self, _: WebView, _: String, _: Option<String>) {
-        if !self.active.get() {
-            return;
-        }
-        self.retire();
-        self.failed.set(true);
-        self.send(Control::Failed {
-            reason: WorkerFailure::Rendering,
-        });
-    }
-    fn notify_new_frame_ready(&self, _: WebView) {
-        if !self.active.get() {
-            return;
-        }
-        self.frame_available.set(true);
-    }
-    fn notify_url_changed(&self, _: WebView, _: url::Url) {
-        if !self.active.get() {
-            return;
-        }
-        self.cancel_all(ReplyError::Cancelled);
-        let mut stamp = self.stamp.get();
-        let Some(document) = stamp.document.checked_add(1) else {
-            self.failed.set(true);
-            return;
-        };
-        stamp.document = document;
-        self.stamp.set(stamp);
-        self.frame_available.set(false);
-        self.send(Control::Invalidate {
-            reason: ReplyError::Cancelled,
-        });
-    }
-    fn notify_embedder_message(&self, _: WebView, request: EmbedderMessageRequest) {
-        if !self.active.get() {
-            request.cancel();
-            return;
-        }
-        if self.pending.borrow().len() >= MAX_PENDING {
-            request.respond(Err(chora::ChoraMessageError::Busy));
-            return;
-        }
-        let id = *request.id().as_bytes();
-        if self.pending.borrow().contains_key(&id) {
-            request.respond(Err(chora::ChoraMessageError::InvalidContext));
-            return;
-        }
-        let caller = request.caller();
-        let context = CallerContext {
-            engine_instance: *caller.engine_instance().as_bytes(),
-            webview: format!("{:?}", caller.webview_id()),
-            pipeline: format!("{:?}", caller.pipeline_id()),
-            navigation_epoch: *caller.navigation_epoch().as_bytes(),
-            origin: caller.origin().ascii_serialization().into_owned(),
-            private_browsing: caller.is_private_browsing(),
-        };
-        let message = Control::PageRequest {
-            id,
-            caller: context,
-            channel: request.channel.clone(),
-            payload: request.payload.clone(),
-        };
-        let stamp = self.stamp.get();
-        self.pending.borrow_mut().insert(
-            id,
-            Pending {
-                stamp,
-                deadline: Instant::now() + Duration::from_secs(MAX_DEADLINE_SECS),
-                request,
-            },
-        );
-        self.send(message);
-    }
-    fn notify_embedder_message_cancelled(
-        &self,
-        _: WebView,
-        id: chora::ChoraMessageId,
-        _: chora::ChoraMessageError,
-    ) {
-        if !self.active.get() {
-            return;
-        }
-        let id = *id.as_bytes();
-        let pending = self.pending.borrow_mut().remove(&id);
-        if let Some(pending) = pending {
-            pending.request.cancel();
-            self.send(Control::Cancel {
-                id,
-                reason: ReplyError::Cancelled,
-            });
-        }
-    }
-}
-fn engine_error(error: ReplyError) -> chora::ChoraMessageError {
-    match error {
-        ReplyError::Denied => chora::ChoraMessageError::Denied,
-        ReplyError::Cancelled => chora::ChoraMessageError::Cancelled,
-        ReplyError::TimedOut => chora::ChoraMessageError::TimedOut,
-        ReplyError::Unavailable => chora::ChoraMessageError::Unavailable,
-        ReplyError::TooLarge => chora::ChoraMessageError::TooLarge,
-        ReplyError::InvalidContext => chora::ChoraMessageError::InvalidContext,
-        ReplyError::Busy => chora::ChoraMessageError::Busy,
-    }
-}
-#[derive(Clone)]
-struct Waker(thread::Thread);
-impl chora::EventLoopWaker for Waker {
-    fn clone_box(&self) -> Box<dyn chora::EventLoopWaker> {
-        Box::new(self.clone())
-    }
-    fn wake(&self) {
-        self.0.unpark();
-    }
-}
+
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let output = private_output()?;
     let input = input_thread();
@@ -242,13 +193,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if stamp.view == 0 || stamp.generation != 0 || stamp.document != 0 || stamp.viewport != 0 {
         return Err(ProtocolError::InvalidMessage.into());
     }
-    let output = Rc::new(RefCell::new(output));
-    let sequence = Rc::new(RefCell::new(Sequence::default()));
-    let mut delegate = Delegate::new(stamp, output.clone(), sequence.clone());
-    // No qualified OS containment bootstrap exists for this initial worker.
-    // Reject before creating engine globals, rendering contexts or browser threads.
+
+    let mut state = WorkerState::new(stamp, output);
     if profile != ExecutionProfile::TrustedEmbedding || private_browsing {
-        delegate.send(Control::Failed {
+        state.send(Control::Failed {
             reason: if private_browsing {
                 WorkerFailure::Initialization
             } else {
@@ -257,43 +205,28 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         });
         return Ok(());
     }
-    let context: Rc<dyn RenderingContext> =
-        match chora::SoftwareRenderingContext::new(dpi::PhysicalSize::new(1, 1)) {
-            Ok(context) => Rc::new(context),
-            Err(_) => {
-                delegate.send(Control::Failed {
-                    reason: WorkerFailure::Rendering,
-                });
-                return Ok(());
-            }
-        };
-    if context.make_current().is_err() {
-        delegate.send(Control::Failed {
-            reason: WorkerFailure::Rendering,
-        });
-        return Ok(());
-    }
-    let engine = match ChoraBuilder::default()
-        .event_loop_waker(Box::new(Waker(thread::current())))
-        .try_build()
-    {
-        Ok(engine) => engine,
+
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()?;
+    let tls = TlsConfiguration::default();
+    let http = match HttpState::try_new(NetworkProfileId::Public, &tls) {
+        Ok(h) => h,
         Err(_) => {
-            delegate.send(Control::Failed {
+            state.send(Control::Failed {
                 reason: WorkerFailure::Initialization,
             });
             return Ok(());
         }
     };
-    let mut view = chora::WebViewBuilder::new(&engine, Rc::clone(&context))
-        .delegate(delegate.clone())
-        .url(url::Url::parse("about:blank")?)
-        .build();
-    view.show();
-    delegate.send(Control::Ready { profile });
-    let mut dimensions = (1, 1);
-    let mut browser_input = BrowserInput::default();
-    let mut browser_focused = false;
+
+    let mut measurer = ParleyShapeEngine::new();
+    let mut shaper = ParleyDisplayListShaper::new();
+    let mut compositor = CompositorRenderer::new(RenderBackendPolicy::CpuOnly);
+
+    state.send(Control::Ready { profile });
+
     'running: loop {
         for _ in 0..8 {
             let message = match input.try_recv() {
@@ -304,7 +237,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let WireMessage::Control(envelope) = guard.verify(message)?.into_inner() else {
                 return Err(ProtocolError::WrongDirection.into());
             };
-            let current = delegate.stamp.get();
+            let current = state.stamp;
             let next = envelope.stamp;
             if next.view != current.view {
                 return Err(ProtocolError::InvalidMessage.into());
@@ -320,30 +253,42 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         && next.viewport == current.viewport
                         && next.document <= current.document =>
                 {
-                    let url = url::Url::parse(&url)?;
-                    if !matches!(url.scheme(), "https" | "http" | "about") {
+                    let parsed = url::Url::parse(&url)?;
+                    if !matches!(parsed.scheme(), "https" | "http" | "about" | "qualia") {
                         return Err(ProtocolError::InvalidMessage.into());
                     }
-                    // A load request does not commit a document. Retire the entire
-                    // old view/delegate before creating the next generation: queued
-                    // old callbacks can never acquire the new owner's stamp.
-                    delegate.retire();
-                    browser_input = BrowserInput::default();
-                    browser_focused = false;
-                    drop(view);
-                    delegate = Delegate::new(
-                        RouteStamp {
-                            document: current.document,
-                            ..next
-                        },
-                        output.clone(),
-                        sequence.clone(),
-                    );
-                    view = chora::WebViewBuilder::new(&engine, Rc::clone(&context))
-                        .delegate(delegate.clone())
-                        .url(url)
-                        .build();
-                    view.show();
+                    state.capture = None;
+                    state.scroll_y = 0.0;
+                    state.focused = false;
+                    let next_doc = current
+                        .document
+                        .checked_add(1)
+                        .ok_or(ProtocolError::SequenceExhausted)?;
+                    state.stamp = RouteStamp {
+                        document: next_doc,
+                        ..next
+                    };
+                    match fetch_document_html(&rt, &http, parsed.as_str()) {
+                        Ok(html) => {
+                            state.tree = parse_html_document(&html);
+                            state.current_html = html;
+                            state.frame_available = true;
+                            state.send(Control::Invalidate {
+                                reason: ReplyError::Cancelled,
+                            });
+                        }
+                        Err(err) => {
+                            let err_html = format!(
+                                "<!doctype html><html><body style=\"margin:0;background:#1e1b2e;color:#fca5a5;padding:24px;\"><h1>Navigation Error</h1><p>{err}</p></body></html>"
+                            );
+                            state.tree = parse_html_document(&err_html);
+                            state.current_html = err_html;
+                            state.frame_available = true;
+                            state.send(Control::Invalidate {
+                                reason: ReplyError::Unavailable,
+                            });
+                        }
+                    }
                 }
                 Control::Resize { width, height }
                     if next.generation == current.generation
@@ -355,269 +300,100 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         && next.document <= current.document =>
                 {
                     checked_frame_layout(width, height)?;
-                    delegate.cancel_all(ReplyError::Cancelled);
-                    delegate.stamp.set(RouteStamp {
+                    state.capture = None;
+                    state.stamp = RouteStamp {
                         document: current.document,
                         ..next
-                    });
-                    dimensions = (width, height);
-                    delegate.frame_available.set(false);
-                    let requested = dpi::PhysicalSize::new(width, height);
-                    view.resize(requested);
-                    if context.size() != requested {
-                        delegate.send(Control::Failed {
-                            reason: WorkerFailure::Rendering,
-                        });
-                        break 'running;
-                    }
-                    delegate.send(Control::Invalidate {
+                    };
+                    state.dimensions = (width, height);
+                    state.frame_available = true;
+                    state.send(Control::Invalidate {
                         reason: ReplyError::Cancelled,
                     });
                 }
                 Control::Capture { capture_id } if next == current => {
-                    if delegate.capture.replace(Some(capture_id)).is_some() {
+                    if state.capture.replace(capture_id).is_some() {
                         return Err(ProtocolError::Busy.into());
                     }
                 }
-                Control::PageReply { id, result } if next == current => {
-                    let pending = delegate.pending.borrow_mut().remove(&id);
-                    if let Some(pending) = pending {
-                        if pending.stamp == current && pending.deadline > Instant::now() {
-                            pending.request.respond(result.map_err(engine_error));
-                        } else {
-                            pending.request.cancel();
-                        }
-                    }
-                }
-                Control::Cancel { id, reason } if next == current => {
-                    let pending = delegate.pending.borrow_mut().remove(&id);
-                    if let Some(pending) = pending {
-                        pending.request.respond(Err(engine_error(reason)));
-                    }
-                }
-                Control::InputPointer(event) if next == current => {
-                    browser_input.pointer(&view, event)
-                }
-                Control::InputWheel(event) if next == current => browser_wheel(&view, event),
-                Control::InputKey(event) if next == current && browser_focused => {
-                    browser_keyboard(&view, event)
-                }
-                Control::InputIme(event) if next == current && browser_focused => {
-                    browser_input.ime(&view, event)
+                Control::InputWheel(event) if next == current => {
+                    let dy = if event.delta_is_lines {
+                        (event.delta_y as f32) * 32.0
+                    } else {
+                        event.delta_y as f32
+                    };
+                    state.scroll_y = (state.scroll_y - dy).max(0.0);
+                    state.frame_available = true;
                 }
                 Control::SetFocus { focused } if next == current => {
-                    if !focused && browser_input.composing {
-                        browser_input.ime(&view, WireImeEvent::Dismiss);
-                    }
-                    browser_focused = focused;
-                    view.set_focused(focused);
+                    state.focused = focused;
                 }
                 Control::InputPointer(_)
-                | Control::InputWheel(_)
                 | Control::InputKey(_)
                 | Control::InputIme(_)
-                | Control::SetFocus { .. } => {}
-                Control::Capture { .. } | Control::PageReply { .. } | Control::Cancel { .. } => {}
+                | Control::InputWheel(_)
+                | Control::SetFocus { .. }
+                | Control::Capture { .. }
+                | Control::PageReply { .. }
+                | Control::Cancel { .. } => {}
                 _ => return Err(ProtocolError::InvalidMessage.into()),
             }
         }
-        engine.spin_event_loop();
-        delegate.expire();
-        if delegate.failed.get() {
+
+        if state.failed {
             break;
         }
-        if delegate.frame_available.get()
-            && let Some(capture_id) = delegate.capture.get()
+
+        if state.frame_available
+            && let Some(capture_id) = state.capture
         {
-            let (width, height) = dimensions;
+            let (width, height) = state.dimensions;
             let layout = checked_frame_layout(width, height)?;
             if layout.readback_reservation_bytes > MAX_FRAME_BYTES * 4 {
                 return Err(ProtocolError::TooLarge.into());
             }
-            view.paint();
-            let rectangle = chora::DeviceIntRect::from_origin_and_size(
-                chora::DeviceIntPoint::zero(),
-                chora::DeviceIntSize::new(width as i32, height as i32),
-            );
-            let image = context
-                .read_to_image(rectangle)
-                .ok_or(ProtocolError::InvalidDimensions)?;
-            let rgba = image.into_raw();
-            if rgba.len() != layout.rgba_bytes {
+
+            let mut styles = DocumentStyleHost::with_media(MediaEnvironment {
+                viewport_width_px: width as f32,
+                viewport_height_px: height as f32,
+                ..MediaEnvironment::default()
+            });
+            styles.resolve_styles(&mut state.tree, &[]);
+            let viewport = LayoutSize {
+                width: width as f32,
+                height: height as f32,
+            };
+            let frame_out = layout_and_paint_document(&state.tree, &styles, viewport, &mut measurer);
+            let rendered = compositor
+                .render_display_list(&frame_out.display_list, Some(&mut shaper), None)
+                .map_err(|_| ProtocolError::InvalidDimensions)?;
+            if rendered.rgba.len() != layout.rgba_bytes {
                 return Err(ProtocolError::InvalidDimensions.into());
             }
+
             let frame = Frame {
-                stamp: delegate.stamp.get(),
-                sequence: delegate.sequence.borrow_mut().next()?,
+                stamp: state.stamp,
+                sequence: state.sequence.next()?,
                 capture_id,
                 width,
                 height,
-                rgba,
+                rgba: rendered.rgba,
             };
-            // Capture stays occupied until the complete binary frame is written.
-            write_message(
-                &mut *delegate.output.borrow_mut(),
-                &WireMessage::Frame(frame),
-            )?;
-            delegate.capture.set(None);
-            context.present();
+            write_message(&mut state.output, &WireMessage::Frame(frame))?;
+            state.capture = None;
+            state.frame_available = false;
         }
+
         thread::park_timeout(Duration::from_millis(10));
     }
-    delegate.retire();
-    drop(view);
-    // Engine destruction may spin; independent parent deadline cleanup is required.
-    drop(engine);
-    delegate.send(Control::Stopped);
+
+    state.send(Control::Stopped);
     Ok(())
-}
-#[derive(Default)]
-struct BrowserInput {
-    buttons: [bool; 5],
-    composing: bool,
-}
-
-impl BrowserInput {
-    fn pointer(&mut self, view: &WebView, event: WirePointerEvent) {
-        use chora::{InputEvent, MouseButton, MouseButtonAction};
-        let point = chora::DevicePoint::new(event.x_px, event.y_px).into();
-        let button = |index| match index {
-            0 => MouseButton::Primary,
-            1 => MouseButton::Auxiliary,
-            2 => MouseButton::Secondary,
-            3 => MouseButton::Back,
-            _ => MouseButton::Forward,
-        };
-        match event.action {
-            PointerAction::Move => {
-                view.notify_input_event(InputEvent::MouseMove(chora::MouseMoveEvent::new(point)));
-            }
-            PointerAction::Down | PointerAction::Up => {
-                let Some(which) = event.button else {
-                    return;
-                };
-                let index = match which {
-                    PointerButton::Main => 0,
-                    PointerButton::Auxiliary => 1,
-                    PointerButton::Secondary => 2,
-                    PointerButton::Fourth => 3,
-                    PointerButton::Fifth => 4,
-                };
-                let down = event.action == PointerAction::Down;
-                self.buttons[index] = down;
-                let action = if down {
-                    MouseButtonAction::Down
-                } else {
-                    MouseButtonAction::Up
-                };
-                view.notify_input_event(InputEvent::MouseButton(chora::MouseButtonEvent::new(
-                    action,
-                    button(index),
-                    point,
-                )));
-            }
-            PointerAction::Cancel | PointerAction::Leave => {
-                if event.action == PointerAction::Cancel {
-                    for (index, pressed) in self.buttons.iter_mut().enumerate() {
-                        if std::mem::take(pressed) {
-                            view.notify_input_event(InputEvent::MouseButton(
-                                chora::MouseButtonEvent::new(
-                                    MouseButtonAction::Up,
-                                    button(index),
-                                    point,
-                                ),
-                            ));
-                        }
-                    }
-                }
-                view.notify_input_event(InputEvent::MouseLeftViewport(Default::default()));
-            }
-        }
-    }
-
-    fn ime(&mut self, view: &WebView, event: WireImeEvent) {
-        use chora::{CompositionEvent, CompositionState, ImeEvent, InputEvent};
-        let emit = |state, data| {
-            view.notify_input_event(InputEvent::Ime(ImeEvent::Composition(CompositionEvent {
-                state,
-                data,
-            })));
-        };
-        match event {
-            WireImeEvent::Preedit { text, .. } | WireImeEvent::Commit { text }
-                if text.is_empty() && !self.composing => {}
-            WireImeEvent::Preedit { text, .. } => {
-                if !std::mem::replace(&mut self.composing, true) {
-                    emit(CompositionState::Start, String::new());
-                }
-                emit(CompositionState::Update, text);
-            }
-            WireImeEvent::Commit { text } => {
-                if !std::mem::take(&mut self.composing) {
-                    emit(CompositionState::Start, String::new());
-                }
-                emit(CompositionState::Update, text.clone());
-                emit(CompositionState::End, text);
-            }
-            WireImeEvent::Dismiss => {
-                self.composing = false;
-                view.notify_input_event(InputEvent::Ime(ImeEvent::Dismissed));
-            }
-        }
-    }
-}
-
-fn browser_keyboard(view: &WebView, event: WireKeyEvent) {
-    use chora::{KeyState, Location, Modifiers};
-    let mut modifiers = Modifiers::empty();
-    modifiers.set(Modifiers::SHIFT, event.modifiers.shift);
-    modifiers.set(Modifiers::CONTROL, event.modifiers.ctrl);
-    modifiers.set(Modifiers::ALT, event.modifiers.alt);
-    modifiers.set(Modifiers::META, event.modifiers.meta);
-    let state = match event.state {
-        WireKeyState::Down => KeyState::Down,
-        WireKeyState::Up => KeyState::Up,
-    };
-    let location = match event.location {
-        1 => Location::Left,
-        2 => Location::Right,
-        3 => Location::Numpad,
-        _ => Location::Standard,
-    };
-    view.notify_input_event(chora::InputEvent::Keyboard(
-        chora::KeyboardEvent::new_without_event(
-            state,
-            event.key.parse().unwrap_or_default(),
-            event.code.parse().unwrap_or_default(),
-            location,
-            modifiers,
-            event.repeat,
-            event.is_composing,
-        ),
-    ));
-}
-
-fn browser_wheel(view: &WebView, event: WireWheelEvent) {
-    let mode = if event.delta_is_lines {
-        chora::WheelMode::DeltaLine
-    } else {
-        chora::WheelMode::DeltaPixel
-    };
-    let delta = chora::WheelDelta {
-        x: event.delta_x,
-        y: event.delta_y,
-        z: 0.0,
-        mode,
-    };
-    let point = chora::DevicePoint::new(event.x_px, event.y_px).into();
-    view.notify_input_event(chora::InputEvent::Wheel(chora::WheelEvent::new(
-        delta, point,
-    )));
 }
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("Chora worker stopped: {error}");
+        eprintln!("Chora clean-room worker stopped: {error}");
         std::process::exit(1);
     }
 }

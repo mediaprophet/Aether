@@ -3,7 +3,7 @@ use crate::{
     NodeId, mutation_buffer::MutationBuffer, qual_name, trace, write_once_attr::WriteOnceAttr,
 };
 use aether_core::{BorrowedAttributeValue, ElementId, WriteMutations};
-use blitz_dom::{BaseDocument, Document, DocumentMutator, Widget};
+use crate::clean_room_doc::{BaseDocument, Document, DocumentMutator, Widget};
 use blitz_traits::events::DomEventKind;
 use std::str::FromStr as _;
 
@@ -603,9 +603,8 @@ fn is_bool_attr(name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::{AetherDocument, DocumentConfig};
+    use crate::{AetherDocument, DocumentConfig, LocalName};
     use aether::prelude::*;
-    use blitz_dom::LocalName;
 
     fn build(app: fn() -> Element) -> AetherDocument {
         let mut doc = AetherDocument::new(VirtualDom::new(app), DocumentConfig::default());

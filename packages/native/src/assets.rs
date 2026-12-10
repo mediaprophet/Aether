@@ -1,4 +1,9 @@
-use blitz_shell::BlitzShellProxy;
+use crate::native_shell::BlitzShellProxy;
+#[cfg(all(
+    feature = "data-uri",
+    any(not(feature = "net"), target_arch = "wasm32")
+))]
+use crate::native_shell::DataUriNetProvider;
 use std::sync::Arc;
 
 use blitz_traits::net::{CompletionHandler, NetError, NetHandler, NetProvider, Request};
@@ -32,7 +37,7 @@ impl AetherNativeNetProvider {
             feature = "data-uri",
             any(not(feature = "net"), target_arch = "wasm32")
         ))]
-        let inner_net_provider = Some(blitz_shell::DataUriNetProvider::shared(net_waker.clone()));
+        let inner_net_provider = Some(DataUriNetProvider::shared(net_waker.clone()));
         #[cfg(all(
             not(feature = "data-uri"),
             any(not(feature = "net"), target_arch = "wasm32")

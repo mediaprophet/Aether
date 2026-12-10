@@ -10,6 +10,7 @@ tracing = ["dep:tracing-subscriber", "aether-native-dom/tracing"]
 
 [dependencies]
 aether = { workspace = true, features = ["html", "hooks", "signals"] }
+aether-native = { workspace = true, default-features = false, features = ["vello"] }
 aether-native-dom = { workspace = true }
 anyrender_vello = { workspace = true }
 vello = { workspace = true }
@@ -20,7 +21,5 @@ etalon = { workspace = true, default-features = true }
 etalon-context = { workspace = true }
 pollster = "0.4"
 bytemuck = "1.25.2"
-blitz-paint = { workspace = true, default-features = true }
 blitz-traits = { workspace = true, default-features = true }
-blitz-dom = { workspace = true, default-features = true }
 atomic_refcell =  { workspace = true }

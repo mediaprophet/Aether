@@ -5,9 +5,9 @@ use crate::mutation_writer::AetherState;
 use crate::qual_name;
 use aether_core::{ElementId, Event, VirtualDom};
 use aether_html::{PlatformEventData, set_event_converter};
-use blitz_dom::{
+use crate::clean_room_doc::{
     Attribute, BaseDocument, DocGuard, DocGuardMut, Document, DocumentConfig, EventDriver,
-    EventHandler, Node,
+    EventHandler, Node, ScrollBehavior, ScrollLogicalPosition,
 };
 use blitz_traits::events::{DomEvent, DomEventData, DomEventKind, EventState, UiEvent};
 use futures_util::task::noop_waker;
@@ -116,7 +116,7 @@ impl AetherDocument {
         mutr.append_children(html_element_id, &[body_element_id]);
 
         // Create another virtual element to hold the root <div id="main"></div> under the html element
-        let main_attr = blitz_dom::Attribute {
+        let main_attr = Attribute {
             name: qual_name("id", None),
             value: "main".to_string(),
         };
@@ -221,9 +221,9 @@ impl AetherDocument {
             }
             inner.scroll_into_view(
                 node_id,
-                blitz_dom::ScrollBehavior::Instant,
-                blitz_dom::ScrollLogicalPosition::Nearest,
-                blitz_dom::ScrollLogicalPosition::Nearest,
+                ScrollBehavior::Instant,
+                ScrollLogicalPosition::Nearest,
+                ScrollLogicalPosition::Nearest,
             );
         }
         let (coords, hit_matches) = {
@@ -361,6 +361,10 @@ impl Document for AetherDocument {
         let mut driver = EventDriver::new(&mut self.inner, handler);
         driver.handle_ui_event(event);
     }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
 }
 
 pub struct AetherEventHandler<'v> {
@@ -489,9 +493,9 @@ impl EventHandler for AetherEventHandler<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::DocumentConfig;
     use aether::prelude::*;
     use aether_core::ScopeId;
-    use blitz_dom::DocumentConfig;
     use std::cell::{Cell, RefCell};
     use std::collections::HashMap;
 
@@ -670,7 +674,7 @@ mod tests {
     }
 
     fn node_count(doc: &AetherDocument) -> usize {
-        doc.inner.borrow().tree().len()
+        doc.inner.borrow().node_count()
     }
 
     fn rerender(doc: &mut AetherDocument) {
@@ -1018,9 +1022,9 @@ mod tests {
         assert!(is_err(mounted.get_scroll_offset()));
         assert!(is_err(mounted.get_scroll_size()));
         assert!(is_err(mounted.get_client_rect()));
-        assert!(is_err(mounted.scroll_to(ScrollBehavior::Instant)));
+        assert!(is_err(mounted.scroll_to(aether::prelude::ScrollBehavior::Instant)));
         assert!(is_err(
-            mounted.scroll(Default::default(), ScrollBehavior::Instant)
+            mounted.scroll(Default::default(), aether::prelude::ScrollBehavior::Instant)
         ));
     }
 }

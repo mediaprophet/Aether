@@ -1,7 +1,7 @@
 use std::{cell::RefCell, rc::Rc, sync::atomic::AtomicUsize};
 
+use crate::clean_room_doc::{Document, Widget};
 use aether_core::{AttributeValue, IntoAttributeValue};
-use blitz_dom::{Document, Widget};
 
 #[derive(Clone, PartialEq)]
 pub struct SubDocumentAttr(WriteOnceAttr<Box<dyn Document>>);

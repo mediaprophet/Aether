@@ -3,8 +3,8 @@
 
 //! Custom-widget rendering using the native renderer's Etalon device.
 
+use aether_native_dom::{ComputedStyles, IntrinsicSizes, Widget};
 use anyrender::{RenderContext, Scene};
-use blitz_dom::{IntrinsicSizes, Widget, node::ComputedStyles};
 use blitz_traits::events::UiEvent;
 use std::{cell::RefCell, rc::Rc};
 

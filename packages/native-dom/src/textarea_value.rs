@@ -1,5 +1,7 @@
-//! Aether controlled textarea values at the native DOM/Blitz layout boundary.
-use blitz_dom::{BaseDocument, NodeId};
+//! Aether controlled textarea values at the clean-room native DOM/layout boundary.
+use crate::clean_room_doc::{
+    BaseDocument, LocalName, Node, NodeId, SpecialElementData, TextInputData,
+};
 
 pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
     // TextInputData::clone starts with an empty editor. Only explicit controlled
@@ -8,8 +10,8 @@ pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
         let node = doc.get_node_mut(id).unwrap();
         let value = node
             .element_data()
-            .filter(|el| el.name.local == blitz_dom::local_name!("textarea"))
-            .and_then(|el| el.attr(blitz_dom::local_name!("value")))
+            .filter(|el| el.name.local == LocalName::from("textarea"))
+            .and_then(|el| el.attr(LocalName::from("value")))
             .map(str::to_owned);
         if let Some(value) = value {
             seed_editor(node, &value, true);
@@ -20,18 +22,18 @@ pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
 /// multiline editor from child text during its first layout. Seed that editor
 /// before layout; subsequent updates use Blitz's normal value setter. Leave
 /// uncontrolled textareas and all other element/editor types unchanged.
-pub(super) fn seed_editor(node: &mut blitz_dom::Node, value: &str, cloned: bool) {
+pub(super) fn seed_editor(node: &mut Node, value: &str, cloned: bool) {
     let Some(element) = node.element_data_mut() else {
         return;
     };
-    if element.name.local != blitz_dom::local_name!("textarea")
+    if element.name.local != LocalName::from("textarea")
         || (!cloned && element.text_input_data().is_some())
     {
         return;
     }
-    let mut input = blitz_dom::node::TextInputData::new(true);
+    let mut input = TextInputData::new(true);
     input.editor.set_text(value);
-    element.special_data = blitz_dom::node::SpecialElementData::TextInput(input);
+    element.special_data = SpecialElementData::TextInput(input);
 }
 
 #[cfg(test)]
