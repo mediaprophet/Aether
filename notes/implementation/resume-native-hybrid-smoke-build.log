@@ -99,7 +99,7 @@
    Compiling aether-core-macro v0.8.0-alpha.3 (C:\github\Aether\packages\core-macro)
    Compiling num-traits v0.2.19
    Compiling aether-core-template v0.8.0-alpha.3 (C:\github\Aether\packages\core-template)
-   Compiling naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling stylo_atoms v0.22.0
    Compiling mio v1.2.0
    Compiling socket2 v0.6.3
@@ -119,7 +119,7 @@
    Compiling pin-project-internal v1.1.13
    Compiling spirv v0.4.0+sdk-1.4.341.0
    Compiling hashbrown v0.16.1
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling pin-project v1.1.13
    Compiling logos-derive v0.16.1
    Compiling wgsl-parse v0.4.0
@@ -137,7 +137,7 @@
    Compiling annotate-snippets v0.12.5
    Compiling stylo_traits v0.22.0
    Compiling fontique v0.12.0
-   Compiling etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling logos v0.16.1
    Compiling khronos-egl v6.0.0
    Compiling markup5ever v0.40.0

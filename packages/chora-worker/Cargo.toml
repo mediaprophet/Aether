@@ -31,14 +31,14 @@ windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_Fou
 resolver = "2"
 
 [patch."https://github.com/mediaprophet/etalon.git"]
-naga = { path = "../../../etalon/naga" }
-naga-types = { path = "../../../etalon/naga-types" }
+prism = { path = "../../../etalon/prism" }
+prism-types = { path = "../../../etalon/prism-types" }
 etalon = { path = "../../../etalon/etalon" }
 etalon-hal = { path = "../../../etalon/etalon-hal" }
 etalon-core = { path = "../../../etalon/etalon-core" }
 etalon-types = { path = "../../../etalon/etalon-types" }
 etalon-sync = { path = "../../../etalon/etalon-sync" }
-etalon-naga-bridge = { path = "../../../etalon/etalon-naga-bridge" }
+etalon-prism-bridge = { path = "../../../etalon/etalon-prism-bridge" }
 etalon-core-deps-apple = { path = "../../../etalon/etalon-core/platform-deps/apple" }
 etalon-core-deps-emscripten = { path = "../../../etalon/etalon-core/platform-deps/emscripten" }
 etalon-core-deps-linux-android-bsd = { path = "../../../etalon/etalon-core/platform-deps/linux-android-bsd" }

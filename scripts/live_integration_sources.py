@@ -154,7 +154,7 @@ def verify_metadata(metadata: dict, states: dict, etalon_packages: dict,
                        and name == "aether-local-integration")
         if package.get("source") is None and not is_consumer and path not in manifests:
             errors.append(f"Path package is outside live source inventories: {name} at {path}")
-        if name.startswith("etalon") or (name in {"naga", "naga-types"} and not str(package.get("source", "")).startswith("registry+")):
+        if name.startswith("etalon") or (name in {"prism", "prism-types"} and not str(package.get("source", "")).startswith("registry+")):
             expected = etalon_packages.get(name)
             if expected is None or package.get("source") is not None or path != expected / "Cargo.toml":
                 errors.append(f"Live GPU package does not select the canonical manifest: {name}")

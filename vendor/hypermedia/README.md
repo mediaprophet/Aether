@@ -6,9 +6,9 @@ Cargo.lock. Its original source,
 Vello attribution, `.cargo_vcs_info.json`, `SOURCE-MIGRATION.md`, manifests,
 Apache-2.0 and MIT license files are preserved.
 
-The maintained patch dereferences Etalon Naga's boxed validation error before
+The maintained patch dereferences Etalon Prism's boxed validation error before
 converting it to the crate's existing diagnostic type. Shader validation remains
-enabled and unchanged. Both Naga dependencies retain Aether's reviewed Etalon
+enabled and unchanged. Both Prism dependencies retain Aether's reviewed Etalon
 `575bab54accf1aafb24f67e9ba810c0f3f745aea` source. The corresponding local
 hypermedia source receives the same correction for canonical integration.
 

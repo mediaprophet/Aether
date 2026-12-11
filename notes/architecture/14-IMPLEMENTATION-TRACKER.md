@@ -131,7 +131,7 @@ checkpoint and are superseded only for commands with new execution evidence.
 ## Discovered issues fixed during this work
 
 - GPU gate rejected a valid legacy alias and accepted an unverified shim version;
-  corrected actual-package/source checks and forked Naga revision coverage.
+  corrected actual-package/source checks and forked Prism revision coverage.
 - Duplicate workspace exclusions temporarily broke TOML parsing; merged them.
 - Renderer imports/constructor cfg differed under combined features; aligned them.
 - Callback registry borrows survived user callbacks; snapshot/lookup dispatch now
@@ -162,7 +162,7 @@ checkpoint and are superseded only for commands with new execution evidence.
 - The native text editor emitted input for copy and could destroy selected text
   after failed clipboard access. Copy is now nonmutating; failed/empty paste and
   failed cut preserve selection, with four actual editor regressions passing.
-- The actual optional GPU build exposed a boxed Etalon Naga validation-error
+- The actual optional GPU build exposed a boxed Etalon Prism validation-error
   mismatch and three missing identity-swizzle fields in pinned adapters. Attributed
   fixes now pass the actual locked Vello GPU check. Default hybrid lifecycle also
   runs successfully with exact Etalon575/hypermediaa46 sources. Pixel/device-loss

@@ -61,7 +61,7 @@ def violations(document, manifest, lock, overlay, gpu):
             errors.append(f"worker overlay path differs: {name}")
     errors.extend(gpu.violations(packages, overlay, require_all=False))
     errors.extend(gpu.violations(lock.get("package", []), overlay, require_all=False))
-    required = {"etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "naga", "naga-types", "aether-chora-bridge-protocol"}
+    required = {"etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "prism", "prism-types", "aether-chora-bridge-protocol"}
     errors.extend(f"missing worker dependency: {name}" for name in sorted(required - {p["name"] for p in packages}))
     for package in packages:
         name = package["name"]

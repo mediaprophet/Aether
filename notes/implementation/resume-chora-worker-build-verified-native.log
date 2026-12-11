@@ -12,7 +12,7 @@ warning: servo-script-bindings@0.7.0: `uv` not found - Falling back to the defau
    Compiling fontsan v0.7.0
    Compiling harfbuzz-sys v0.8.0
    Compiling glutin_wgl_sys v0.6.1
-   Compiling etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling khronos-egl v6.0.0
    Compiling servo-media-thread v0.7.0 (C:\github\chora\components\media\media-thread)
    Compiling mozjs_unicode_bidi_ffi v153.3.0

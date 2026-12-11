@@ -77,7 +77,7 @@ class GpuPolicyTests(unittest.TestCase):
         self.assertTrue(any("prohibited upstream" in error for error in self.check(manifest)))
 
     def test_rejects_upstream_bridge_without_a_top_level_wgpu_package(self):
-        errors = self.check(lock=lock_package("wgpu-naga-bridge", "30.0.1", "registry+https://github.com/rust-lang/crates.io-index"))
+        errors = self.check(lock=lock_package("wgpu-prism-bridge", "30.0.1", "registry+https://github.com/rust-lang/crates.io-index"))
         self.assertTrue(any("prohibited upstream" in error for error in errors), errors)
 
     def test_allows_explicit_etalon_compatibility_shim(self):
@@ -93,8 +93,8 @@ class GpuPolicyTests(unittest.TestCase):
         manifest = f'[workspace]\n[workspace.dependencies]\netalon = {{ version = "0.0.2", git = "{URL}", rev = "{REV}" }}\n'
         self.assertEqual([], self.check(manifest, lock_package("etalon", source=source_for(URL, REV))))
 
-    def test_rejects_mixed_naga_types_source(self):
-        errors = self.check(lock=lock_package("etalon", source=source_for(URL, REV)) + lock_package("naga-types", source=source_for(URL, OTHER_REV)))
+    def test_rejects_mixed_prism_types_source(self):
+        errors = self.check(lock=lock_package("etalon", source=source_for(URL, REV)) + lock_package("prism-types", source=source_for(URL, OTHER_REV)))
         self.assertTrue(any("mixed Etalon-family" in e for e in errors), errors)
 
     def test_checks_workspace_member_outside_conventional_directories(self):

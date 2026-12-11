@@ -131,7 +131,7 @@
    Compiling petgraph v0.7.1
    Compiling string_cache v0.8.9
    Compiling gl_generator v0.14.0
-    Checking naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+    Checking prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling sha3 v0.10.9
    Compiling bit-set v0.8.0
     Checking selectors v0.41.0
@@ -144,7 +144,7 @@
    Compiling lalrpop-util v0.22.2
     Checking mio v1.2.0
     Checking socket2 v0.6.3
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling ena v0.14.4
     Checking app_units v0.7.8
     Checking unicode-width v0.2.0
@@ -199,7 +199,7 @@
     Checking stylo_traits v0.22.0
     Checking gpu-allocator v0.28.0
     Checking fontique v0.12.0
-    Checking etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+    Checking etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling lexical v7.0.5
    Compiling logos v0.16.1
     Checking markup5ever v0.40.0

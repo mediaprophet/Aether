@@ -536,7 +536,7 @@ paths, which were preserved without rebasing or widening admission:
 
 | Package | Path relative to QualiaDB |
 | --- | --- |
-| naga | ../etalon/naga |
+| prism | ../etalon/prism |
 | etalon | ../etalon/etalon |
 | etalon-diagnostics | ../etalon/crates/etalon-diagnostics |
 | etalon-agent | ../etalon/crates/etalon-agent |

@@ -202,7 +202,7 @@
           "hashbrown 0.17.1",
           "js-sys",
           "log",
-          "naga",
+          "prism",
           "profiling",
           "raw-window-handle 0.6.2",
           "smallvec",
@@ -230,14 +230,14 @@
           "etalon-core-deps-wasm",
           "etalon-core-deps-windows",
           "etalon-hal",
-          "etalon-naga-bridge",
+          "etalon-prism-bridge",
           "etalon-sync",
           "etalon-types",
           "hashbrown 0.17.1",
           "indexmap",
           "log",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "num-traits",
           "profiling",
           "raw-window-handle 0.6.2",
@@ -301,7 +301,7 @@
           "bytemuck",
           "cfg-if",
           "cfg_aliases",
-          "etalon-naga-bridge",
+          "etalon-prism-bridge",
           "etalon-sync",
           "etalon-types",
           "glow",
@@ -313,8 +313,8 @@
           "libc",
           "libloading 0.8.9",
           "log",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "ndk-sys",
           "objc2 0.6.5",
           "objc2-core-foundation",
@@ -340,12 +340,12 @@
         ]
       },
       {
-        "name": "etalon-naga-bridge",
+        "name": "etalon-prism-bridge",
         "version": "0.0.2",
         "source": "git+https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54accf1aafb24f67e9ba810c0f3f745aea",
         "dependencies": [
           "etalon-types",
-          "naga"
+          "prism"
         ]
       },
       {
@@ -371,14 +371,14 @@
           "js-sys",
           "log",
           "macro_rules_attribute",
-          "naga-types",
+          "prism-types",
           "raw-window-handle 0.6.2",
           "static_assertions",
           "web-sys"
         ]
       },
       {
-        "name": "naga",
+        "name": "prism",
         "version": "0.0.2",
         "source": "git+https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54accf1aafb24f67e9ba810c0f3f745aea",
         "dependencies": [
@@ -393,7 +393,7 @@
           "indexmap",
           "libm",
           "log",
-          "naga-types",
+          "prism-types",
           "num-traits",
           "once_cell",
           "rustc-hash 1.1.0",
@@ -403,7 +403,7 @@
         ]
       },
       {
-        "name": "naga-types",
+        "name": "prism-types",
         "version": "0.0.2",
         "source": "git+https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54accf1aafb24f67e9ba810c0f3f745aea",
         "dependencies": [
@@ -471,7 +471,7 @@
         "etalon-core@0.0.2",
         "etalon@0.0.2"
       ],
-      "etalon-naga-bridge@0.0.2": [
+      "etalon-prism-bridge@0.0.2": [
         "etalon-core@0.0.2",
         "etalon-hal@0.0.2"
       ],
@@ -483,22 +483,22 @@
       "etalon-types@0.0.2": [
         "etalon-core@0.0.2",
         "etalon-hal@0.0.2",
-        "etalon-naga-bridge@0.0.2",
+        "etalon-prism-bridge@0.0.2",
         "etalon@0.0.2"
       ],
-      "naga@0.0.2": [
+      "prism@0.0.2": [
         "etalon-core@0.0.2",
         "etalon-hal@0.0.2",
-        "etalon-naga-bridge@0.0.2",
+        "etalon-prism-bridge@0.0.2",
         "etalon@0.0.2",
         "vector-compute-shaders@0.11.0",
         "vector-hybrid-shaders@0.3.0"
       ],
-      "naga-types@0.0.2": [
+      "prism-types@0.0.2": [
         "etalon-core@0.0.2",
         "etalon-hal@0.0.2",
         "etalon-types@0.0.2",
-        "naga@0.0.2"
+        "prism@0.0.2"
       ],
       "wgpu-texture@0.0.0": []
     },
@@ -713,7 +713,7 @@
     ],
     "gpu_lock_packages": [
       {
-        "name": "naga",
+        "name": "prism",
         "version": "30.0.1",
         "source": "registry+https://github.com/rust-lang/crates.io-index",
         "checksum": "a616d2fb8c89516ac2723a581f69d6c18576046bed761bd6b305e5618e6ae130",
@@ -729,7 +729,7 @@
           "indexmap 2.14.2",
           "libm",
           "log",
-          "naga-types",
+          "prism-types",
           "num-traits",
           "once_cell",
           "rustc-hash 1.1.0",
@@ -739,7 +739,7 @@
         ]
       },
       {
-        "name": "naga-types",
+        "name": "prism-types",
         "version": "30.0.1",
         "source": "registry+https://github.com/rust-lang/crates.io-index",
         "checksum": "590afbf58a6f4f62873cd5cff4468061844bafa1cdf399cc954537c22d768d49",
@@ -766,7 +766,7 @@
           "hashbrown 0.17.1",
           "js-sys",
           "log",
-          "naga",
+          "prism",
           "parking_lot",
           "portable-atomic",
           "profiling",
@@ -798,8 +798,8 @@
           "indexmap 2.14.2",
           "log",
           "macro_rules_attribute",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "once_cell",
           "parking_lot",
           "portable-atomic",
@@ -813,7 +813,7 @@
           "wgpu-core-deps-emscripten",
           "wgpu-core-deps-windows-linux-android",
           "wgpu-hal",
-          "wgpu-naga-bridge",
+          "wgpu-prism-bridge",
           "wgpu-types"
         ]
       },
@@ -868,8 +868,8 @@
           "libc",
           "libloading 0.8.9",
           "log",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "ndk-sys",
           "objc2 0.6.5",
           "objc2-core-foundation",
@@ -893,7 +893,7 @@
           "wasm-bindgen",
           "wayland-sys",
           "web-sys",
-          "wgpu-naga-bridge",
+          "wgpu-prism-bridge",
           "wgpu-types",
           "windows",
           "windows-core",
@@ -901,12 +901,12 @@
         ]
       },
       {
-        "name": "wgpu-naga-bridge",
+        "name": "wgpu-prism-bridge",
         "version": "30.0.1",
         "source": "registry+https://github.com/rust-lang/crates.io-index",
         "checksum": "d2f62e73117bb7a62bfd9c5a5841438a823f6566c6442a808ee269d2d055c081",
         "dependencies": [
-          "naga",
+          "prism",
           "wgpu-types"
         ]
       },
@@ -920,7 +920,7 @@
           "bytemuck",
           "js-sys",
           "log",
-          "naga-types",
+          "prism-types",
           "raw-window-handle",
           "serde",
           "static_assertions",
@@ -944,7 +944,7 @@
           "hashbrown 0.17.1",
           "js-sys",
           "log",
-          "naga",
+          "prism",
           "parking_lot",
           "portable-atomic",
           "profiling",
@@ -976,8 +976,8 @@
           "indexmap 2.14.2",
           "log",
           "macro_rules_attribute",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "once_cell",
           "parking_lot",
           "portable-atomic",
@@ -991,7 +991,7 @@
           "wgpu-core-deps-emscripten",
           "wgpu-core-deps-windows-linux-android",
           "wgpu-hal",
-          "wgpu-naga-bridge",
+          "wgpu-prism-bridge",
           "wgpu-types"
         ]
       },
@@ -1019,8 +1019,8 @@
           "libc",
           "libloading 0.8.9",
           "log",
-          "naga",
-          "naga-types",
+          "prism",
+          "prism-types",
           "ndk-sys",
           "objc2 0.6.5",
           "objc2-core-foundation",
@@ -1044,7 +1044,7 @@
           "wasm-bindgen",
           "wayland-sys",
           "web-sys",
-          "wgpu-naga-bridge",
+          "wgpu-prism-bridge",
           "wgpu-types",
           "windows",
           "windows-core",
@@ -1061,7 +1061,7 @@
           "bytemuck",
           "js-sys",
           "log",
-          "naga-types",
+          "prism-types",
           "raw-window-handle",
           "serde",
           "static_assertions",
@@ -1070,15 +1070,15 @@
       }
     ],
     "reverse_lock_edges": {
-      "naga@30.0.1": [
+      "prism@30.0.1": [
         "vello_shaders@0.11.0",
         "wgpu-core@30.0.1",
         "wgpu-hal@30.0.1",
-        "wgpu-naga-bridge@30.0.1",
+        "wgpu-prism-bridge@30.0.1",
         "wgpu@30.0.1"
       ],
-      "naga-types@30.0.1": [
-        "naga@30.0.1",
+      "prism-types@30.0.1": [
+        "prism@30.0.1",
         "wgpu-core@30.0.1",
         "wgpu-hal@30.0.1",
         "wgpu-types@30.0.1"
@@ -1108,7 +1108,7 @@
         "wgpu-core@30.0.1",
         "wgpu@30.0.1"
       ],
-      "wgpu-naga-bridge@30.0.1": [
+      "wgpu-prism-bridge@30.0.1": [
         "wgpu-core@30.0.1",
         "wgpu-hal@30.0.1"
       ],
@@ -1117,7 +1117,7 @@
         "servo-webgpu@0.7.0",
         "wgpu-core@30.0.1",
         "wgpu-hal@30.0.1",
-        "wgpu-naga-bridge@30.0.1",
+        "wgpu-prism-bridge@30.0.1",
         "wgpu@30.0.1"
       ]
     },

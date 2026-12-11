@@ -43,7 +43,7 @@ class LocalIntegrationGateTests(unittest.TestCase):
         self.check([
             self.etalon,
             self.package("etalon-core", self.source / "etalon-core"),
-            self.package("naga", self.root / "registry/naga", "registry+https://github.com/rust-lang/crates.io-index"),
+            self.package("prism", self.root / "registry/prism", "registry+https://github.com/rust-lang/crates.io-index"),
         ])
 
     def test_rejects_same_name_gpu_from_another_revision(self):

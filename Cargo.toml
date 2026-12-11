@@ -239,7 +239,7 @@ anyrender_vello_cpu = { package = "vector-cpu-render-adapter", version = "=0.18.
 anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }
 anyrender_skia = { package = "vector-skia-render-adapter", version = "=0.12.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }
 etalon-context = { package = "gpu-device-context", version = "=0.10.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }
-etalon = { default-features = false, version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea" }
+etalon = { default-features = false, version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "3a4af736cea3693f92ecb26f702a7348b7689421" }
 vello = { package = "vector-compute-renderer", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }
 winit = { version = "=0.31.0-beta.3" }
 atomic_refcell = "0.1.13"

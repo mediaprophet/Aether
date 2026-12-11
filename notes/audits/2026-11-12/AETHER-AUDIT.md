@@ -59,7 +59,7 @@ foundation without forcing every low-level component to depend on the top-level 
 
 Aether's dependency key `wgpu` resolves to `package = "etalon"` version 0.0.2,
 revision `575bab54accf1aafb24f67e9ba810c0f3f745aea`. The lockfile's Etalon family
-and its Naga dependencies share that source revision. Renderer adapters resolve
+and its Prism dependencies share that source revision. Renderer adapters resolve
 from hypermedia-production, locked to a commit beginning `a46b4e2b`.
 QualiaDB's inspected Etalon and related declarations instead use
 `6ace6cc6413a87ca10a1da58397ddc7c0b2fc41e`.

@@ -1,9 +1,9 @@
 // Copyright 2023 the Vello Authors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-use naga::front::wgsl;
-use naga::valid::{Capabilities, ModuleInfo, ValidationError, ValidationFlags};
-use naga::{AddressSpace, ArraySize, ImageClass, Module, StorageAccess, WithSpan};
+use prism::front::wgsl;
+use prism::valid::{Capabilities, ModuleInfo, ValidationError, ValidationFlags};
+use prism::{AddressSpace, ArraySize, ImageClass, Module, StorageAccess, WithSpan};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -91,7 +91,7 @@ impl ShaderInfo {
     )]
     pub fn new(name: &str, source: String, entry_point: &str) -> Result<Self> {
         let module = wgsl::parse_str(&source).map_err(|error| Error::new(&source, name, error))?;
-        let module_info = naga::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
+        let module_info = prism::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
             .validate(&module)
             .map_err(|error| Error::new(&source, name, *error))?;
         let (entry_index, entry) = module
@@ -109,7 +109,7 @@ impl ShaderInfo {
                 continue;
             }
             let binding_ty = match module.types[var.ty].inner {
-                naga::TypeInner::BindingArray { base, .. } => &module.types[base].inner,
+                prism::TypeInner::BindingArray { base, .. } => &module.types[base].inner,
                 ref ty => ty,
             };
             let Some(binding) = &var.binding else {
@@ -117,16 +117,16 @@ impl ShaderInfo {
                     let index = wg_buffer_idx;
                     wg_buffer_idx += 1;
                     let size_in_bytes = match binding_ty {
-                        naga::TypeInner::Array {
+                        prism::TypeInner::Array {
                             size: ArraySize::Constant(size),
                             stride,
                             ..
                         } => u32::from(*size) * stride,
-                        naga::TypeInner::Struct { span, .. } => *span,
-                        naga::TypeInner::Scalar(scalar)
-                        | naga::TypeInner::Vector { scalar, .. }
-                        | naga::TypeInner::Matrix { scalar, .. }
-                        | naga::TypeInner::Atomic(scalar) => scalar.width as u32,
+                        prism::TypeInner::Struct { span, .. } => *span,
+                        prism::TypeInner::Scalar(scalar)
+                        | prism::TypeInner::Vector { scalar, .. }
+                        | prism::TypeInner::Matrix { scalar, .. }
+                        | prism::TypeInner::Atomic(scalar) => scalar.width as u32,
                         _ => {
                             // Not a valid workgroup variable type. At least not one that is used
                             // in our shaders.
@@ -145,7 +145,7 @@ impl ShaderInfo {
                 location: (binding.group, binding.binding),
                 ty: BindType::Buffer,
             };
-            if let naga::TypeInner::Image { class, .. } = &binding_ty {
+            if let prism::TypeInner::Image { class, .. } = &binding_ty {
                 resource.ty = BindType::ImageRead;
                 if let ImageClass::Storage { access, .. } = class
                     && access.contains(StorageAccess::STORE)
@@ -249,9 +249,9 @@ impl ShaderInfo {
     }
 }
 
-// TODO: This is a workaround for gfx-rs/etalon#5476. Since naga can't handle the `enable` directive,
+// TODO: This is a workaround for gfx-rs/etalon#5476. Since prism can't handle the `enable` directive,
 // we allow its use in other WGSL compilers using our own "#enable" post-process directive. Remove
-// this mechanism once naga supports the directive.
+// this mechanism once prism supports the directive.
 fn postprocess(wgsl: &str) -> String {
     let mut output = String::with_capacity(wgsl.len());
     for line in wgsl.lines() {

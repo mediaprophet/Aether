@@ -5,17 +5,17 @@
    Compiling derive_more-impl v2.1.1
    Compiling peniko v0.6.1
    Compiling derive_more v2.1.1
-   Compiling naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling futures-util v0.3.34
    Compiling selectors v0.41.0
    Compiling aether-rsx v0.8.0-alpha.3 (C:\github\Aether\packages\rsx)
    Compiling hashbrown v0.16.1
    Compiling stylo_malloc_size_of v0.22.0
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling aether-core-macro v0.8.0-alpha.3 (C:\github\Aether\packages\core-macro)
    Compiling etalon-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling gpu-allocator v0.28.0
-   Compiling etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+   Compiling etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
    Compiling aether-core v0.8.0-alpha.3 (C:\github\Aether\packages\core)
    Compiling stylo v0.22.0
    Compiling num-traits v0.2.19

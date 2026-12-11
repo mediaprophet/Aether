@@ -205,7 +205,7 @@ warning: profile package spec `tikv-jemalloc-sys` in profile `dev` did not match
    Compiling cpubits v0.1.1
    Compiling rustls-webpki v0.103.15
    Compiling rustc-hash v1.1.0
-   Compiling naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling rustls v0.23.46
    Compiling spki v0.8.1
    Compiling macro_rules_attribute v0.2.2
@@ -299,7 +299,7 @@ warning: profile package spec `tikv-jemalloc-sys` in profile `dev` did not match
    Compiling servo-script-bindings v0.7.0 (C:\github\chora\components\script_bindings)
    Compiling glutin_wgl_sys v0.6.1
    Compiling spirv v0.4.0+sdk-1.4.341.0
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
 warning: servo-script-bindings@0.7.0: `uv ["run", "--frozen", "python"]` failed with WARN Retrying to persist temporary file to `C:\Users\Hp\AppData\Local\Packages\sandbox.{959bd2ae-3c40-4628-80bc-61f1f5880bf4}\AC\uv\cache\interpreter-v4\681671c6460fa7c0\296f2f82bf422644.msgpack`: failed to persist temporary file: Access is denied. (os error 5)
 warning: servo-script-bindings@0.7.0: `uv` not found - Falling back to the default python! If the build fails, please install uv and make sure it is in your PATH or make sure to provision a python environment >= python 3.11.
    Compiling fontsan v0.7.0

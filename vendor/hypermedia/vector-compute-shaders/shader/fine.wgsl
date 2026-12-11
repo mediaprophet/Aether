@@ -122,7 +122,7 @@ const ROBUST_EPSILON: f32 = 2e-7;
 
 // Multisampled path rendering algorithm.
 //
-// FIXME: This could return an array when https://github.com/gfx-rs/naga/issues/1930 is fixed.
+// FIXME: This could return an array when https://github.com/gfx-rs/prism/issues/1930 is fixed.
 //
 // Generally, this algorithm works in an accumulation phase followed by a
 // resolving phase, with arrays in workgroup shared memory accumulating
@@ -1001,7 +1001,7 @@ const PIXELS_PER_THREAD = 4u;
 // This is currently dead code if msaa is enabled, but it would be fairly straightforward
 // to wire this so it's a dynamic choice (even per-path).
 //
-// FIXME: This should return an array when https://github.com/gfx-rs/naga/issues/1930 is fixed.
+// FIXME: This should return an array when https://github.com/gfx-rs/prism/issues/1930 is fixed.
 fn fill_path(fill: CmdFill, xy: vec2<f32>, result: ptr<function, array<f32, PIXELS_PER_THREAD>>) {
     let n_segs = fill.size_and_rule >> 1u;
     let even_odd = (fill.size_and_rule & 1u) != 0u;

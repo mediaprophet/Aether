@@ -713,7 +713,7 @@
 -pub use wgpu_core::identity::IdentityManager;
 -pub use wgpu_core::instance::RequestAdapterOptions;
 -use wgpu_core::limits::FailedLimit;
--pub use wgpu_core::naga::front::wgsl::ImplementedLanguageExtension;
+-pub use wgpu_core::prism::front::wgsl::ImplementedLanguageExtension;
 -use wgpu_core::pipeline::CreateShaderModuleError;
 -pub use wgpu_core::pipeline::{
 -    ComputePipelineDescriptor, FragmentState, ProgrammableStageDescriptor,
@@ -756,7 +756,7 @@
 -        };
 -
 -        if let Some(location) = location {
--            // Naga reports locations in UTF-8 code units, but spec requires location in UTF-16 code units
+-            // Prism reports locations in UTF-8 code units, but spec requires location in UTF-16 code units
 -            // Based on https://searchfox.org/mozilla-central/rev/5b037d9c6ecdb0729f39ad519f0b867d80a92aad/gfx/wgpu_bindings/src/server.rs#353
 -            fn len_utf16(s: &str) -> u64 {
 -                s.chars().map(|c| c.len_utf16() as u64).sum()
@@ -4503,7 +4503,7 @@
 + "hashbrown 0.17.1",
 + "js-sys",
 + "log",
-+ "naga",
++ "prism",
 + "profiling",
 + "raw-window-handle",
 + "smallvec",
@@ -4530,15 +4530,15 @@
 + "etalon-core-deps-linux-android-bsd",
 + "etalon-core-deps-windows",
 + "etalon-hal",
-+ "etalon-naga-bridge",
++ "etalon-prism-bridge",
 + "etalon-sync",
 + "etalon-types",
 + "hashbrown 0.17.1",
 + "indexmap",
 + "log",
 + "macro_rules_attribute",
-+ "naga",
-+ "naga-types",
++ "prism",
++ "prism-types",
 + "num-traits",
 + "profiling",
 + "raw-window-handle",
@@ -4601,7 +4601,7 @@
 +dependencies = [
 + "etalon-types",
 + "hashbrown 0.17.1",
-+ "naga-types",
++ "prism-types",
 + "serde",
 +]
 +
@@ -4619,7 +4619,7 @@
 + "bytemuck",
 + "cfg-if",
 + "cfg_aliases",
-+ "etalon-naga-bridge",
++ "etalon-prism-bridge",
 + "etalon-sync",
 + "etalon-types",
 + "glow",
@@ -4631,8 +4631,8 @@
 + "libc",
 + "libloading",
 + "log",
-+ "naga",
-+ "naga-types",
++ "prism",
++ "prism-types",
 + "ndk-sys",
 + "objc2",
 + "objc2-core-foundation",
@@ -4658,12 +4658,12 @@
 +]
 +
 +[[package]]
-+name = "etalon-naga-bridge"
++name = "etalon-prism-bridge"
 +version = "0.0.2"
 +source = "git+https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952"
 +dependencies = [
 + "etalon-types",
-+ "naga",
++ "prism",
 +]
 +
 +[[package]]
@@ -4689,7 +4689,7 @@
 + "js-sys",
 + "log",
 + "macro_rules_attribute",
-+ "naga-types",
++ "prism-types",
 + "raw-window-handle",
 + "serde",
 + "static_assertions",
@@ -5031,7 +5031,7 @@
 +]
 +
 +[[package]]
-+name = "naga"
++name = "prism"
 +version = "0.0.2"
 +source = "git+https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952"
 +dependencies = [
@@ -5046,7 +5046,7 @@
 + "indexmap",
 + "libm",
 + "log",
-+ "naga-types",
++ "prism-types",
 + "num-traits",
 + "once_cell",
 + "rustc-hash",
@@ -5056,7 +5056,7 @@
 +]
 +
 +[[package]]
-+name = "naga-types"
++name = "prism-types"
 +version = "0.0.2"
 +source = "git+https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952"
 +dependencies = [
@@ -5563,7 +5563,7 @@
 +dependencies = [
 + "bytemuck",
 + "log",
-+ "naga",
++ "prism",
 + "thiserror",
 + "vello_encoding",
 +]
@@ -6072,7 +6072,7 @@
 +HYPERMEDIA_REV = "af57e82120b30b47fca238edb21a839d2cdb4278"
 +ETALON_URL = "https://github.com/mediaprophet/etalon.git"
 +HYPERMEDIA_URL = "https://github.com/mediaprophet/hypermedia-production.git"
-+REQUIRED = {"etalon", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "naga", "naga-types", "vector-compute-renderer", "vector-compute-shaders"}
++REQUIRED = {"etalon", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "prism", "prism-types", "vector-compute-renderer", "vector-compute-shaders"}
 +
 +
 +def pinned_source(source, url, revision):
@@ -6097,7 +6097,7 @@
 +            if name == "wgpu" and pinned_source(source, ETALON_URL, ETALON_REV):
 +                continue
 +            errors.append(f"legacy GPU package {name} {package['version']}: {source or 'path source'}")
-+        elif name.startswith("etalon") or name in {"naga", "naga-types"}:
++        elif name.startswith("etalon") or name in {"prism", "prism-types"}:
 +            if not pinned_source(source, ETALON_URL, ETALON_REV):
 +                errors.append(f"unreviewed Etalon/shader source {name}: {source or 'path source'}")
 +        elif name in {"vello", "vello_shaders"}:

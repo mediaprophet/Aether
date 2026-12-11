@@ -3334,7 +3334,7 @@
 --- af57/crates/vector-compute-shaders/src/compile/mod.rs
 +++ overlay/crates/vector-compute-shaders/src/compile/mod.rs
 @@ -94,5 +94,5 @@
-         let module_info = naga::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
+         let module_info = prism::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
              .validate(&module)
 -            .map_err(|error| Error::new(&source, name, error))?;
 +            .map_err(|error| Error::new(&source, name, *error))?;
@@ -3343,7 +3343,7 @@
 @@ -250,5 +250,5 @@
  }
  
--// TODO: This is a workaround for gfx-rs/wgpu#5476. Since naga can't handle the `enable` directive,
-+// TODO: This is a workaround for gfx-rs/etalon#5476. Since naga can't handle the `enable` directive,
+-// TODO: This is a workaround for gfx-rs/wgpu#5476. Since prism can't handle the `enable` directive,
++// TODO: This is a workaround for gfx-rs/etalon#5476. Since prism can't handle the `enable` directive,
  // we allow its use in other WGSL compilers using our own "#enable" post-process directive. Remove
- // this mechanism once naga supports the directive.
+ // this mechanism once prism supports the directive.

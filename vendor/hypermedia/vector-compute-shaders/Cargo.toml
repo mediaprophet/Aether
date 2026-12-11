@@ -42,7 +42,7 @@ targets = []
 
 [features]
 compile = [
-    "dep:naga",
+    "dep:prism",
     "dep:thiserror",
     "dep:log",
 ]
@@ -54,7 +54,7 @@ default = [
     "wgsl",
     "cpu",
 ]
-msl = ["naga?/msl-out"]
+msl = ["prism?/msl-out"]
 wgsl = []
 
 [lib]
@@ -70,10 +70,10 @@ optional = true
 version = "0.4.34"
 optional = true
 
-[dependencies.naga]
+[dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+rev = "3a4af736cea3693f92ecb26f702a7348b7689421"
 features = ["wgsl-in"]
 optional = true
 default-features = false
@@ -90,10 +90,10 @@ optional = true
 [build-dependencies.log]
 version = "0.4.34"
 
-[build-dependencies.naga]
+[build-dependencies.prism]
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+rev = "3a4af736cea3693f92ecb26f702a7348b7689421"
 features = ["wgsl-in"]
 default-features = false
 

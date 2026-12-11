@@ -89,7 +89,7 @@ def etalon_packages(source: Path) -> dict[str, Path]:
             continue
         member = (source / spec["path"]).resolve()
         name = load(member / "Cargo.toml").get("package", {}).get("name", "")
-        if (name.startswith("etalon") or name in {"naga", "naga-types"}) and name != "etalon-test":
+        if (name.startswith("etalon") or name in {"prism", "prism-types"}) and name != "etalon-test":
             packages[name] = member
     # The reviewed native/host graphs use Etalon directly. Do not introduce an
     # unused compatibility-shim patch into their active configuration. The
@@ -279,10 +279,10 @@ def verify(metadata_path: Path, receipt_path: Path, test_root: str | None = None
             if not (name == "wgpu" and path == source / "compat/wgpu/Cargo.toml"
                     and package.get("version") == SHIM_VERSION and package.get("source") is None):
                 errors.append(f"upstream GPU implementation: {name} at {path}")
-        # Registry Naga used as an independent shader-build tool is allowed by
-        # the shipping gate too. Etalon's own Naga must share its exact source.
-        forked_naga = name in {"naga", "naga-types"} and not str(package.get("source", "")).startswith("registry+")
-        if name.startswith("etalon") or name == "wgpu" or forked_naga:
+        # Registry Prism used as an independent shader-build tool is allowed by
+        # the shipping gate too. Etalon's own Prism must share its exact source.
+        forked_prism = name in {"prism", "prism-types"} and not str(package.get("source", "")).startswith("registry+")
+        if name.startswith("etalon") or name == "wgpu" or forked_prism:
             reviewed_overlay = name in OVERLAY_NAMES and name in overlays and path == Path(overlays[name]["manifest_path"])
             if package.get("source") is not None or (not path.is_relative_to(source) and not reviewed_overlay):
                 errors.append(f"GPU source differs from the canonical local checkout: {name} at {path}")

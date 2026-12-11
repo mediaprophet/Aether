@@ -330,7 +330,7 @@
     Checking cpubits v0.1.1
    Compiling rustls v0.23.46
     Checking untrusted v0.9.0
-    Checking naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+    Checking prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
     Checking spki v0.8.1
     Checking chacha20 v0.10.2
    Compiling darling_core v0.24.1
@@ -425,7 +425,7 @@
    Compiling servo-script-bindings v0.7.0 (C:\github\chora\components\script_bindings)
    Compiling zstd-sys v2.1.2+zstd.1.5.7
    Compiling harfbuzz-sys v0.8.0
-    Checking naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+    Checking prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
     Checking rustls-webpki v0.103.15
 warning: servo-script-bindings@0.7.0: `uv ["run", "--frozen", "python"]` failed with Downloading cpython-3.11.18-windows-x86_64-none (download) (24.0MiB)
 warning: servo-script-bindings@0.7.0: `uv` not found - Falling back to the default python! If the build fails, please install uv and make sure it is in your PATH or make sure to provision a python environment >= python 3.11.
@@ -447,7 +447,7 @@ warning: servo-script-bindings@0.7.0: `uv` not found - Falling back to the defau
     Checking icu_capi v2.1.2
     Checking gpu-allocator v0.28.0
     Checking wnaf v0.14.1
-    Checking etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+    Checking etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
     Checking rfc6979 v0.6.0
     Checking hashlink v0.11.1
     Checking skrifa v0.46.2

@@ -16,8 +16,8 @@ The audit observed Aether using Etalon `575bab54accf1aafb24f67e9ba810c0f3f745aea
 | `etalon-core-remote-types` | 0.0.2 | 1.87 | CC-BY-NC-ND-4.0 |
 | `etalon-types` | 0.0.2 | 1.87 | CC-BY-NC-ND-4.0 |
 | `etalon-hal` | 0.0.2 | 1.87 | CC-BY-NC-ND-4.0 |
-| `naga` | 0.0.2 | 1.87 | CC-BY-NC-ND-4.0 |
-| `naga-types` | 0.0.2 | unspecified | CC-BY-NC-ND-4.0 |
+| `prism` | 0.0.2 | 1.87 | CC-BY-NC-ND-4.0 |
+| `prism-types` | 0.0.2 | unspecified | CC-BY-NC-ND-4.0 |
 | `etalon` | 0.0.2 | 1.87.0 | CC-BY-NC-ND-4.0 |
 | `vector-compute-renderer` | 0.11.0 | 1.89 | Apache-2.0 OR MIT |
 | `vector-compute-shaders` | 0.11.0 | 1.89 | Apache-2.0 OR MIT |

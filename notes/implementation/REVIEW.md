@@ -9,7 +9,7 @@ review of a merged Chora change. Existing user changes were preserved.
 ## Findings corrected during implementation
 
 - Merged duplicate Cargo workspace exclusions that prevented TOML parsing.
-- Corrected GPU policy rejection of valid legacy Etalon aliases, forked Naga
+- Corrected GPU policy rejection of valid legacy Etalon aliases, forked Prism
   revision gaps, nonstandard member enumeration and an unverified shim exception.
 - Matched native networking cfg guards to non-WASM dependency declarations.
 - Kept unsupported document evaluation independent of a dropped generational owner;

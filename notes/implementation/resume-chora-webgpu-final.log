@@ -198,7 +198,7 @@
     Checking atomic_refcell v0.1.14
    Compiling webrender v0.70.0
     Checking keyboard-types v0.8.3
-    Checking naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+    Checking prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
     Checking vello_cpu v0.2.0
     Checking resvg v0.48.1
     Checking content-security-policy v0.9.0
@@ -214,7 +214,7 @@
    Compiling num_enum_derive v0.7.6
     Checking num_enum v0.7.6
     Checking etalon-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling servo-config-macro v0.7.0 (C:\github\chora\components\config\macro)
     Checking libloading v0.8.9
    Compiling enumn v0.1.14
@@ -248,7 +248,7 @@
     Checking futures-util v0.3.34
     Checking pin-project v1.1.13
     Checking gpu-allocator v0.28.0
-    Checking etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+    Checking etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
     Checking image v0.25.10
     Checking http-body-util v0.1.5
     Checking etalon-sync v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)

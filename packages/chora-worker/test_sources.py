@@ -19,7 +19,7 @@ class SourcePolicyTests(unittest.TestCase):
 
     def setUp(self):
         self.manifest = tomllib.loads((policy.WORKER / "Cargo.toml").read_text())
-        names = ["aether-chora-worker", "aether-chora-bridge-protocol", "servo", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "naga", "naga-types"]
+        names = ["aether-chora-worker", "aether-chora-bridge-protocol", "servo", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "prism", "prism-types"]
         packages = [{"id": name, "name": name, "version": "0.0.2", "source": None, "manifest_path": str(policy.WORKER / "Cargo.toml")} for name in names]
         packages[2]["manifest_path"] = str(policy.CHORA / "components/servo/Cargo.toml")
         packages[1]["manifest_path"] = str(policy.WORKER.parent / "chora-bridge-protocol/Cargo.toml")

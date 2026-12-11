@@ -22,7 +22,7 @@
    Compiling syn v2.0.119
    Compiling zerocopy v0.8.63
    Compiling rustc-hash v1.1.0
-   Compiling naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling zerocopy-derive v0.8.63
    Compiling bitflags v2.13.2
    Compiling log v0.4.35
@@ -31,7 +31,7 @@
    Compiling pastey v0.2.3
    Compiling macro_rules_attribute-proc_macro v0.2.3
    Compiling macro_rules_attribute v0.2.3
-   Compiling naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling smallvec v1.16.5
    Compiling thiserror-impl v2.0.21
    Compiling scopeguard v1.2.0
@@ -50,7 +50,7 @@
    Compiling parking_lot v0.12.5
    Compiling etalon-hal v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling etalon-sync v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
-   Compiling etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
+   Compiling etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling etalon-core v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952#8e8ab6c8)
    Compiling litrs v1.0.1
    Compiling document-features v0.2.12

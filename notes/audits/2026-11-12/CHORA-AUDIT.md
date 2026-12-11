@@ -50,7 +50,7 @@ The inspected lockfile establishes both paths:
 | --- | --- | --- |
 | `servo-webgpu`, `servo-webgpu-traits`, `servo-constellation-traits` | `wgpu-core` and `wgpu-types` | Adapt to pinned Etalon core/types; preserve DOM WebGPU semantics and IPC ownership |
 | `servo-canvas` optional Vello renderer | `vello` → `wgpu` → core/HAL/types | Use the reviewed Etalon-backed renderer or compatible adapter; test this enabled profile |
-| Shader/backend dependencies | Naga, bridge and platform dependencies in GPU graph | Align source identities and backend features with the selected Etalon revision |
+| Shader/backend dependencies | Prism, bridge and platform dependencies in GPU graph | Align source identities and backend features with the selected Etalon revision |
 
 The inspected Etalon repository provides a compatibility crate named `wgpu` in
 `compat/wgpu`, but no equivalent `compat/wgpu-core` was found. Therefore a blanket

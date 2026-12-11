@@ -14,7 +14,7 @@ Use `git -c core.autocrlf=false apply ...` when comparing exact file hashes on W
 
 ## Implementation
 
-Actual Etalon core/types/HAL/Naga/remoting sources and Etalon-backed optional canvas renderer/shader packages are pinned to the reviewed target described in `SOURCE-AND-API-MATRIX.md`. Core Global no longer crosses threads. Completion callbacks marshal work back to its owner, map guards pin memory through copies/writes, and external images own CPU bytes. Queue/device/pipeline identities retire only after their real resources are removed; request-send and response-delivery failures release reservations.
+Actual Etalon core/types/HAL/Prism/remoting sources and Etalon-backed optional canvas renderer/shader packages are pinned to the reviewed target described in `SOURCE-AND-API-MATRIX.md`. Core Global no longer crosses threads. Completion callbacks marshal work back to its owner, map guards pin memory through copies/writes, and external images own CPU bytes. Queue/device/pipeline identities retire only after their real resources are removed; request-send and response-delivery failures release reservations.
 
 Canonical remote types, ID allocation, descriptors/FfiOptions, encoder APIs, shader diagnostics, scopes and errors replace the old direct core assumptions. Valid backend device-creation failure now resolves an already-lost DOM device backed by genuine already-destroyed private Etalon resources. The private Noop adapter never enters ordinary adapter selection. DeviceReady follows weak DOM registration before loss notification can cross the separate channel. Map replies and queue completion preserve owner ordering; Abort vs Operation errors follow canonical map classification.
 

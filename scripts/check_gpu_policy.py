@@ -17,7 +17,7 @@ import sys
 import tomllib
 
 
-GPU_FAMILY = re.compile(r"^(?:etalon(?:[-_].*)?|naga(?:[-_].*)?)$", re.IGNORECASE)
+GPU_FAMILY = re.compile(r"^(?:etalon(?:[-_].*)?|prism(?:[-_].*)?)$", re.IGNORECASE)
 PROHIBITED = {"wgpu-core", "wgpu-hal", "wgpu-types"}
 MANIFEST_DIRS = ("packages", "examples", "refract", "vendor")
 DEP_TABLES = ("dependencies", "dev-dependencies", "build-dependencies")
@@ -58,7 +58,7 @@ def normalized(name: str) -> str:
 
 def upstream_component(name: str) -> bool:
     name = normalized(name)
-    return name in PROHIBITED or name in {"wgpu-naga-bridge", "wgpu-sync"} or name.startswith(("wgpu-core-", "wgpu-hal-", "wgpu-types-"))
+    return name in PROHIBITED or name in {"wgpu-prism-bridge", "wgpu-sync"} or name.startswith(("wgpu-core-", "wgpu-hal-", "wgpu-types-"))
 
 
 def hypermedia_overrides(root: Path, workspace: dict, rule: dict) -> tuple[dict, list[str]]:
@@ -162,9 +162,9 @@ def validate(root: Path, policy_path: Path) -> list[str]:
                         errors.append(f"{location}: upstream wgpu is forbidden; only an explicitly pinned Etalon compatibility shim is permitted")
                     continue
 
-                # Etalon and its forked Naga components may only resolve from
-                # the reviewed Etalon repository and revision. Other Naga
-                # packages (for example registry Naga) remain allowed.
+                # Etalon and its forked Prism components may only resolve from
+                # the reviewed Etalon repository and revision. Other Prism
+                # packages (for example registry Prism) remain allowed.
                 if GPU_FAMILY.match(package) and ("etalon" in package_norm or "etalon" in str(resolved.get("git", ""))):
                     if resolved.get("git") != url or resolved.get("rev") != revision:
                         errors.append(f"{location}: Etalon dependency must use {expected_source}")
@@ -213,10 +213,10 @@ def validate(root: Path, policy_path: Path) -> list[str]:
                 errors.append(f"{package_label}: Etalon family source {source or 'local'} does not match reviewed source {expected_source}")
             if version != etalon_version:
                 errors.append(f"{package_label}: Etalon family version {version} does not match reviewed version {etalon_version}")
-        elif (name_norm == "naga" or name_norm.startswith("naga-")) and "etalon" in source:
+        elif (name_norm == "prism" or name_norm.startswith("prism-")) and "etalon" in source:
             etalon_sources.add(source)
             if source != expected_source:
-                errors.append(f"{package_label}: Etalon Naga source {source} does not match reviewed source {expected_source}")
+                errors.append(f"{package_label}: Etalon Prism source {source} does not match reviewed source {expected_source}")
 
     if len(etalon_sources) > 1:
         errors.append("Cargo.lock: mixed Etalon-family source revisions detected: " + ", ".join(sorted(etalon_sources)))

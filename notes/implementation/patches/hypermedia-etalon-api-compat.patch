@@ -2,7 +2,7 @@
 +++ b/crates/vector-compute-shaders/src/compile/mod.rs
 @@ -93,7 +93,7 @@
          let module = wgsl::parse_str(&source).map_err(|error| Error::new(&source, name, error))?;
-         let module_info = naga::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
+         let module_info = prism::valid::Validator::new(ValidationFlags::all(), Capabilities::all())
              .validate(&module)
 -            .map_err(|error| Error::new(&source, name, error))?;
 +            .map_err(|error| Error::new(&source, name, *error))?;

@@ -102,8 +102,8 @@ The latter also passed checks for all four canonical QualiaDB/Vibe/ABI package
 paths and all three reviewed local Blitz package paths. The combined native/host
 consumer initially had 832 resolved packages; the public facade and two native
 graph examples expand it to 859. Actual combined compilation remains separate
-from this source identity result. Registry Naga used independently as shader
-build tooling is allowed consistently with the shipping policy; Etalon's own Naga
+from this source identity result. Registry Prism used independently as shader
+build tooling is allowed consistently with the shipping policy; Etalon's own Prism
 must share the exact canonical checkout. Upstream wgpu implementations, mixed
 Etalon source revisions, external renderer adapters and incomplete metadata are
 rejected. This is **graph evidence only**, not a completed combined native build
@@ -145,7 +145,7 @@ and from Chora's ongoing reviewed-revision build.
 
 The actual no-SVG CPU check passed after making the existing blitz-paint dependency
 mandatory for native custom widgets. Vello compilation then found two previously
-hidden adapter API gaps at the reviewed shipping pins: boxed Naga validation
+hidden adapter API gaps at the reviewed shipping pins: boxed Prism validation
 errors and three missing texture-view swizzle fields. The exact hypermedia
 `a46b4e2ba5a9d57fc1a68e20ae87ce4bc2d076cf` shader and renderer packages are maintained
 under `vendor/hypermedia` with original licenses, source migration records and
@@ -284,7 +284,7 @@ identify their original source stages and are not relabeled as this revision.
 
 Naming-stage verification passed 54 dependency/source tests and the full lockfile
 policy. The actual Windows metadata graph contains 1,175 packages and no `wgpu`,
-`wgpu-*` or `wgpu_*` package identities. Its Etalon runtime and Naga family retain
+`wgpu-*` or `wgpu_*` package identities. Its Etalon runtime and Prism family retain
 the exact reviewed shipping revision. All 17 actual renderer-wrapper selections
 compile, including combined profiles and the explicit no-renderer diagnostic.
 Only the first hybrid contract executable ran before Windows Application Control
@@ -338,7 +338,7 @@ The disjoint Chora source-gate work is complete: only
 Chora's MPL rules. Fifteen regressions passed, the Chora agent independently
 reviewed them, and the actual gate independently passed against Chora Cargo.lock,
 `target/etalon-profiler-metadata.json` and the finalized 124-file af57 source receipt.
-This covers all three attributed local overrides and exact Etalon8e8/Naga sources;
+This covers all three attributed local overrides and exact Etalon8e8/Prism sources;
 full engine/all-features compilation is not inferred from that source result.
 
 Worker handoff: no worker manifest was authored by this agent before pause
@@ -390,7 +390,7 @@ contains 762 resolved packages. `python packages/chora-worker/check_sources.py
 target/production-audit/chora-worker-metadata.json` passed against that real
 document and lock. It verifies the actual sibling engine manifest, embedded
 features, separate workspace, exclusion of privileged/native dependencies,
-Etalon/Naga sources at exact 8e8ab6c, all three overlay patch paths and Chora's
+Etalon/Prism sources at exact 8e8ab6c, all three overlay patch paths and Chora's
 complete attributed source receipt and the exact sibling protocol manifest.
 The eleven adversarial policy tests passed (12.40s on the final run);
 their synthetic inputs are policy fixtures, not source/build evidence.

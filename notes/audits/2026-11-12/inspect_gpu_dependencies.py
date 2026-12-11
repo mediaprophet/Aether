@@ -15,7 +15,7 @@ import tomllib
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[2]
 REPOS = {"aether": ROOT, "chora": ROOT.parent / "chora"}
-GPU = re.compile(r"^(?:wgpu(?:-.+)?|etalon(?:-.+)?|naga(?:-.+)?)$")
+GPU = re.compile(r"^(?:wgpu(?:-.+)?|etalon(?:-.+)?|prism(?:-.+)?)$")
 
 
 def read_toml(path):

@@ -1003,7 +1003,7 @@ bit-set v0.11.1 (*)
 bitflags v2.13.2
 bytemuck v1.25.2 (*)
 cfg-if v1.0.5
-etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 etalon-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 bitflags v2.13.2
 bytemuck v1.25.2 (*)
@@ -1011,14 +1011,14 @@ log v0.4.34
 macro_rules_attribute v0.2.3
 macro_rules_attribute-proc_macro v0.2.3 (proc-macro)
 pastey v0.2.3 (proc-macro)
-naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 bytemuck v1.25.2 (*)
 hashbrown v0.17.1 (*)
 indexmap v2.14.2 (*)
 rustc-hash v1.1.0
 raw-window-handle v0.6.2
 static_assertions v1.1.0
-naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 arrayvec v0.7.8
 bit-set v0.11.1 (*)
 bitflags v2.13.2
@@ -1033,7 +1033,7 @@ hashbrown v0.17.1 (*)
 indexmap v2.14.2 (*)
 libm v0.2.16
 log v0.4.34
-naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 num-traits v0.2.19 (*)
 once_cell v1.21.4
 rustc-hash v1.1.0
@@ -1070,8 +1070,8 @@ libc v0.2.191
 libloading v0.8.9 (*)
 libloading v0.8.9 (*)
 log v0.4.34
-naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
-naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 ordered-float v4.6.0
 num-traits v0.2.19 (*)
 profiling v1.0.18
@@ -1086,14 +1086,14 @@ windows-core v0.62.2 (*)
 windows-result v0.4.1 (*)
 cfg_aliases v0.2.2
 etalon-hal v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
-etalon-naga-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+etalon-prism-bridge v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 etalon-sync v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 etalon-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 hashbrown v0.17.1 (*)
 indexmap v2.14.2 (*)
 log v0.4.34
-naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
-naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
+prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54) (*)
 num-traits v0.2.19 (*)
 profiling v1.0.18
 raw-window-handle v0.6.2
@@ -1192,7 +1192,7 @@ hashbrown v0.17.1 (*)
 log v0.4.34
 thiserror v2.0.21 (*)
 vector-hybrid-shaders v0.3.0 (https://github.com/mediaprophet/hypermedia-production.git?branch=0.0.40.8.1#a46b4e2b)
-naga v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+prism v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 arrayvec v0.7.8
 bit-set v0.11.1 (*)
 bitflags v2.13.2
@@ -1209,7 +1209,7 @@ foldhash v0.2.0
 indexmap v2.14.2 (*)
 libm v0.2.16
 log v0.4.34
-naga-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
+prism-types v0.0.2 (https://github.com/mediaprophet/etalon.git?rev=575bab54accf1aafb24f67e9ba810c0f3f745aea#575bab54)
 bytemuck v1.25.2 (*)
 hashbrown v0.17.1 (*)
 indexmap v2.14.2 (*)
