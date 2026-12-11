@@ -478,6 +478,13 @@ impl<R: WindowRenderer + Clone> NativeApplication<R> {
         self.pending_windows.push(config);
     }
 
+    #[cfg(target_os = "macos")]
+    pub fn macos_handler(
+        &mut self,
+    ) -> Option<&mut dyn winit::platform::macos::ApplicationHandlerExtMacOS> {
+        None
+    }
+
     pub fn resumed(&mut self, _event_loop: &dyn ActiveEventLoop) {}
 
     pub fn suspended(&mut self, _event_loop: &dyn ActiveEventLoop) {
