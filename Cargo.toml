@@ -123,7 +123,7 @@ members = [
     "refract",
 ]
 # Host composition has its own canonical SDK graph and qualification workspace.
-exclude = ["packages/stores/tests/visibility-helper", "packages/qualia-host", "packages/chora-client", "packages/chora-bridge-protocol", "packages/chora-worker", "vendor/hypermedia/gpu-command-profiler"]
+exclude = ["packages/stores/tests/visibility-helper", "packages/qualia-host", "packages/chora-client", "packages/chora-bridge-protocol", "packages/chora-worker", "vendor/hypermedia/gpu-command-profiler", "vendor/chora/browser-abi", "vendor/chora/css-syntax", "vendor/chora/css-selectors", "vendor/chora/css-cascade", "vendor/chora/dom-core", "vendor/chora/layout-fc", "vendor/chora/css-layout-bridge"]
 
 
 # Local attributed fixes preserve network and renderer dependency contracts.
@@ -224,13 +224,13 @@ warnings = { version = "0.2.1" }
 # clean-room CSS / DOM / layout / blitz-traits
 blitz-net = { version = "=0.3.0-beta.4" }
 blitz-traits = { version = "=0.3.0-beta.4" }
-browser-abi = { path = "C:/github/chora/crates/browser-abi" }
-css-syntax = { path = "C:/github/chora/crates/css-syntax" }
-css-selectors = { path = "C:/github/chora/crates/css-selectors" }
-css-cascade = { path = "C:/github/chora/crates/css-cascade" }
-dom-core = { path = "C:/github/chora/crates/dom-core" }
-layout-fc = { path = "C:/github/chora/crates/layout-fc" }
-css-layout-bridge = { path = "C:/github/chora/crates/css-layout-bridge" }
+browser-abi = { path = "vendor/chora/browser-abi" }
+css-syntax = { path = "vendor/chora/css-syntax" }
+css-selectors = { path = "vendor/chora/css-selectors" }
+css-cascade = { path = "vendor/chora/css-cascade" }
+dom-core = { path = "vendor/chora/dom-core" }
+layout-fc = { path = "vendor/chora/layout-fc" }
+css-layout-bridge = { path = "vendor/chora/css-layout-bridge" }
 parley = { version = "0.13.0", default-features = false, features = ["system"] }
 peniko = { version = "0.6.1", default-features = false }
 anyrender = { version = "0.14.0" }

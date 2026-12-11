@@ -4452,7 +4452,7 @@ dependencies = [
 [[package]]
 name = "etalon"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -4467,7 +4467,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "js-sys",
  "log",
- "naga",
+ "prism",
  "profiling",
  "raw-window-handle 0.6.2",
  "smallvec",
@@ -4480,7 +4480,7 @@ dependencies = [
 [[package]]
 name = "etalon-core"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -4495,15 +4495,15 @@ dependencies = [
  "etalon-core-deps-wasm",
  "etalon-core-deps-windows",
  "etalon-hal",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "hashbrown 0.17.1",
  "indexmap",
  "log",
- "naga",
- "naga-types",
  "num-traits",
+ "prism",
+ "prism-types",
  "profiling",
  "raw-window-handle 0.6.2",
  "rustc-hash 1.1.0",
@@ -4515,7 +4515,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-apple"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-hal",
 ]
@@ -4523,7 +4523,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-emscripten"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-hal",
 ]
@@ -4531,7 +4531,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-linux-android-bsd"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-hal",
 ]
@@ -4539,7 +4539,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-wasm"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-hal",
 ]
@@ -4547,7 +4547,7 @@ dependencies = [
 [[package]]
 name = "etalon-core-deps-windows"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-hal",
 ]
@@ -4555,7 +4555,7 @@ dependencies = [
 [[package]]
 name = "etalon-hal"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -4566,7 +4566,7 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "cfg_aliases",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "glow",
@@ -4578,8 +4578,6 @@ dependencies = [
  "libc",
  "libloading 0.8.9",
  "log",
- "naga",
- "naga-types",
  "ndk-sys",
  "objc2 0.6.5",
  "objc2-core-foundation",
@@ -4588,6 +4586,8 @@ dependencies = [
  "objc2-metal",
  "objc2-quartz-core",
  "ordered-float 4.6.0",
+ "prism",
+ "prism-types",
  "profiling",
  "range-alloc",
  "raw-window-handle 0.6.2",
@@ -4605,18 +4605,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "etalon-naga-bridge"
+name = "etalon-prism-bridge"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "etalon-types",
- "naga",
+ "prism",
 ]
 
 [[package]]
 name = "etalon-sync"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -4629,14 +4629,14 @@ dependencies = [
 [[package]]
 name = "etalon-types"
 version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "naga-types",
+ "prism-types",
  "raw-window-handle 0.6.2",
  "static_assertions",
  "web-sys",
@@ -6577,7 +6577,7 @@ dependencies = [
 [[package]]
 name = "gpu-device-context"
 version = "0.10.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "etalon",
  "futures-intrusive",
@@ -9178,42 +9178,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
-dependencies = [
- "arrayvec",
- "bit-set 0.11.1",
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "log",
- "naga-types",
- "num-traits",
- "once_cell",
- "rustc-hash 1.1.0",
- "spirv",
- "thiserror 2.0.21",
- "unicode-ident",
-]
-
-[[package]]
-name = "naga-types"
-version = "0.0.3"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea#c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea"
-dependencies = [
- "bytemuck",
- "hashbrown 0.17.1",
- "indexmap",
- "rustc-hash 1.1.0",
-]
-
-[[package]]
 name = "names"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10536,7 +10500,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 [[package]]
 name = "pixel-buffer-output"
 version = "0.17.2"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -10549,7 +10513,7 @@ dependencies = [
 [[package]]
 name = "pixel-window-render-adapter"
 version = "0.9.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -10791,6 +10755,42 @@ checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
 dependencies = [
  "proc-macro2",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "prism"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
+dependencies = [
+ "arrayvec",
+ "bit-set 0.11.1",
+ "bitflags 2.13.2",
+ "cfg-if",
+ "cfg_aliases",
+ "codespan-reporting",
+ "half",
+ "hashbrown 0.17.1",
+ "indexmap",
+ "libm",
+ "log",
+ "num-traits",
+ "once_cell",
+ "prism-types",
+ "rustc-hash 1.1.0",
+ "spirv",
+ "thiserror 2.0.21",
+ "unicode-ident",
+]
+
+[[package]]
+name = "prism-types"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=c91ad7318dde45109900701c49b23d4f658a7b91#c91ad7318dde45109900701c49b23d4f658a7b91"
+dependencies = [
+ "bytemuck",
+ "hashbrown 0.17.1",
+ "indexmap",
+ "rustc-hash 1.1.0",
 ]
 
 [[package]]
@@ -14506,7 +14506,7 @@ version = "0.11.0"
 dependencies = [
  "bytemuck",
  "log",
- "naga",
+ "prism",
  "thiserror 2.0.21",
  "vello_encoding",
 ]
@@ -14514,7 +14514,7 @@ dependencies = [
 [[package]]
 name = "vector-cpu-render-adapter"
 version = "0.18.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "anyrender",
  "bytemuck",
@@ -14532,7 +14532,7 @@ dependencies = [
 [[package]]
 name = "vector-gpu-render-adapter"
 version = "0.15.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -14550,7 +14550,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-render-adapter"
 version = "0.11.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -14570,7 +14570,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-renderer"
 version = "0.3.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -14585,9 +14585,9 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-shaders"
 version = "0.3.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
- "naga",
+ "prism",
  "wesl",
  "wesl-macros",
  "wgsl-parse",
@@ -14597,7 +14597,7 @@ dependencies = [
 [[package]]
 name = "vector-skia-render-adapter"
 version = "0.12.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=56cf649759e10efd5b4926e737b1946512b3979b#56cf649759e10efd5b4926e737b1946512b3979b"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=2b6d8a385ec99c59e928b39727c9058a7c43f916#2b6d8a385ec99c59e928b39727c9058a7c43f916"
 dependencies = [
  "anyrender",
  "ash",
