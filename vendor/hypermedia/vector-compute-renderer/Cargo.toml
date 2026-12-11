@@ -115,7 +115,7 @@ optional = true
 package = "etalon"
 version = "=0.0.3"
 git = "https://github.com/mediaprophet/etalon.git"
-rev = "d703296c64a972d9fc87f1d7c031e620ac7b0862"
+rev = "c91ad7318dde45109900701c49b23d4f658a7b91"
 features = [
     "std",
     "wgsl",
