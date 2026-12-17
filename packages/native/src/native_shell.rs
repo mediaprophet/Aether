@@ -170,6 +170,7 @@ pub struct NativeView<R: WindowRenderer> {
     modifiers: Modifiers,
     buttons: MouseEventButtons,
     paint_cx: crate::paint_bridge::PaintTextCache,
+    last_titlebar_click: Option<std::time::Instant>,
 }
 
 pub type View<R> = NativeView<R>;
@@ -212,6 +213,7 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
             modifiers: Modifiers::empty(),
             buttons: MouseEventButtons::None,
             paint_cx: crate::paint_bridge::PaintTextCache::new(),
+            last_titlebar_click: None,
         }
     }
 
@@ -340,6 +342,36 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                 match state {
                     ElementState::Pressed => {
                         self.buttons |= bit;
+                        if btn == MouseEventButton::Main && ly <= 38.0 {
+                            let hit_interactive = self
+                                .doc
+                                .inner()
+                                .hit(lx, ly)
+                                .and_then(|h| {
+                                    self.doc
+                                        .inner()
+                                        .get_node(h.node_id)
+                                        .and_then(|n| n.element_data())
+                                        .map(|e| {
+                                            matches!(
+                                                e.name.local.as_ref(),
+                                                "button" | "input" | "a" | "textarea"
+                                            )
+                                        })
+                                })
+                                .unwrap_or(false);
+                            if !hit_interactive {
+                                let now = std::time::Instant::now();
+                                if let Some(prev) = self.last_titlebar_click
+                                    && now.duration_since(prev).as_millis() <= 350
+                                {
+                                    self.window.set_maximized(!self.window.is_maximized());
+                                    self.last_titlebar_click = None;
+                                } else {
+                                    self.last_titlebar_click = Some(now);
+                                }
+                            }
+                        }
                         self.doc
                             .handle_ui_event(UiEvent::PointerDown(self.make_pointer(lx, ly, btn)));
                     }

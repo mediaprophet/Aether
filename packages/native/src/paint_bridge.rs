@@ -79,6 +79,37 @@ fn lookup_radii(
     })
 }
 
+fn measure_parley_advance(
+    text_cache: &mut PaintTextCache,
+    text: &str,
+    font_size_px: f32,
+) -> f64 {
+    if text.is_empty() {
+        return 0.0;
+    }
+    let mut builder = text_cache
+        .layout_cx
+        .ranged_builder(&mut text_cache.font_cx, text, 1.0, true);
+    builder.push_default(StyleProperty::FontFamily(FontFamily::named("Segoe UI")));
+    builder.push_default(StyleProperty::FontWeight(FontWeight::MEDIUM));
+    builder.push_default(StyleProperty::FontSize(font_size_px.max(1.0)));
+    let mut layout: Layout<()> = builder.build(text);
+    layout.break_all_lines(None);
+    let mut max_advance = 0.0_f64;
+    for line in layout.lines() {
+        for pitem in line.items() {
+            if let PositionedLayoutItem::GlyphRun(run) = pitem {
+                let mut x = run.offset();
+                for g in run.glyphs() {
+                    x += g.advance;
+                }
+                max_advance = max_advance.max(f64::from(x));
+            }
+        }
+    }
+    max_advance
+}
+
 fn draw_parley_text(
     scene: &mut impl PaintScene,
     text_cache: &mut PaintTextCache,
@@ -345,9 +376,32 @@ pub fn paint_document_to_scene(
         }
     }
 
-    // Paint live `<input>` / `<textarea>` text and focused cursor caret.
+    // Paint subtle scrollbar thumbs for scrollable containers (`overflow-y: auto | scroll`)
+    for (_nid, rect, scroll_y, max_scroll_y) in doc.scroll_container_states() {
+        let track_h = f64::from(rect.size.height - 8.0).max(16.0);
+        let content_h = f64::from(rect.size.height + max_scroll_y).max(1.0);
+        let thumb_h = (track_h * (f64::from(rect.size.height) / content_h)).clamp(20.0, track_h);
+        let ratio = if max_scroll_y > 0.0 {
+            f64::from(scroll_y / max_scroll_y).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let thumb_y = f64::from(rect.origin.y) + 4.0 + ratio * (track_h - thumb_h);
+        let thumb_x1 = f64::from(rect.right()) - 3.0;
+        let thumb_x0 = (thumb_x1 - 5.0).max(f64::from(rect.origin.x));
+        let thumb_rr = RoundedRect::new(thumb_x0, thumb_y, thumb_x1, thumb_y + thumb_h, 2.5);
+        scene.fill(
+            Fill::NonZero,
+            scale_affine,
+            Color::from_rgba8(148, 163, 184, 150),
+            None,
+            &thumb_rr,
+        );
+    }
+
+    // Paint live `<input>` / `<textarea>` text, focus ring, selection highlight, and cursor caret.
     let focused_id = doc.get_focussed_node_id();
-    let input_nodes: Vec<(NodeId, LayoutRect, String, Color, f32, bool)> = doc
+    let input_nodes: Vec<(NodeId, LayoutRect, String, Color, f32, bool, usize, Option<(usize, usize)>)> = doc
         .box_rects
         .iter()
         .filter_map(|(&nid, &rect)| {
@@ -362,16 +416,46 @@ pub fn paint_document_to_scene(
                     .unwrap_or("")
                     .to_string()
             };
+            let cursor = ti.editor.cursor_byte_offset().min(text.len());
+            let selection = ti.editor.selection_range();
             let st = doc.resolved_style(nid);
             let color = st
                 .map(|s| to_peniko_color(s.base.color))
                 .unwrap_or(Color::from_rgba8(15, 23, 42, 255));
             let font_size = st.map(|s| s.base.font_size_px).unwrap_or(13.0).max(10.0);
-            Some((nid, rect, text, color, font_size, focused_id == Some(nid)))
+            Some((
+                nid,
+                rect,
+                text,
+                color,
+                font_size,
+                focused_id == Some(nid),
+                cursor,
+                selection,
+            ))
         })
         .collect();
 
-    for (_nid, rect, text, color, font_size, is_focused) in input_nodes {
+    for (_nid, rect, text, color, font_size, is_focused, cursor, selection) in input_nodes {
+        if is_focused {
+            let focus_r = Rect::new(
+                f64::from(rect.origin.x) + 1.0,
+                f64::from(rect.origin.y) + 1.0,
+                (f64::from(rect.right()) - 1.0).max(f64::from(rect.origin.x) + 1.0),
+                (f64::from(rect.bottom()) - 1.0).max(f64::from(rect.origin.y) + 1.0),
+            );
+            let focus_rr = RoundedRect::from_rect(
+                focus_r,
+                lookup_radii(&rounded_boxes, &rect).unwrap_or(RoundedRectRadii::from_single_radius(6.0)),
+            );
+            scene.stroke(
+                &Stroke::new(1.75),
+                scale_affine,
+                Color::from_rgba8(2, 132, 199, 220),
+                None,
+                &focus_rr,
+            );
+        }
         let clip_r = Rect::new(
             f64::from(rect.origin.x) + 4.0,
             f64::from(rect.origin.y) + 2.0,
@@ -383,7 +467,29 @@ pub fn paint_document_to_scene(
         let text_y = f64::from(rect.origin.y)
             + (f64::from(rect.size.height) * 0.5)
             + (f64::from(font_size) * 0.34);
-        let adv = draw_parley_text(
+        if is_focused
+            && let Some((sel_start, sel_end)) = selection
+            && sel_start < sel_end
+            && text.is_char_boundary(sel_start)
+            && text.is_char_boundary(sel_end)
+        {
+            let x0 = text_x + measure_parley_advance(text_cache, &text[..sel_start], font_size);
+            let x1 = text_x + measure_parley_advance(text_cache, &text[..sel_end], font_size);
+            let sel_rect = Rect::new(
+                x0,
+                f64::from(rect.origin.y) + 5.0,
+                x1.max(x0 + 2.0),
+                (f64::from(rect.bottom()) - 5.0).max(f64::from(rect.origin.y) + 15.0),
+            );
+            scene.fill(
+                Fill::NonZero,
+                scale_affine,
+                Color::from_rgba8(56, 189, 248, 95),
+                None,
+                &sel_rect,
+            );
+        }
+        let full_adv = draw_parley_text(
             scene,
             text_cache,
             &text,
@@ -394,7 +500,12 @@ pub fn paint_document_to_scene(
             scale_affine,
         );
         if is_focused {
-            let caret_x = text_x + adv + 1.5;
+            let caret_adv = if cursor < text.len() && text.is_char_boundary(cursor) {
+                measure_parley_advance(text_cache, &text[..cursor], font_size)
+            } else {
+                full_adv
+            };
+            let caret_x = text_x + caret_adv + 1.5;
             let caret_top = f64::from(rect.origin.y) + 6.0;
             let caret_bot = (f64::from(rect.bottom()) - 6.0).max(caret_top + 10.0);
             let caret_rect = Rect::new(caret_x, caret_top, caret_x + 1.75, caret_bot);

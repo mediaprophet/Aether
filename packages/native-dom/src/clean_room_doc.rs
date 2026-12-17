@@ -6,26 +6,27 @@ use std::cell::{Ref, RefCell, RefMut};
 use std::collections::HashMap;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context as TaskContext, Waker};
 
 use anyrender::{RenderContext, Scene};
 use blitz_traits::events::{
     BlitzBeforeInputEvent, BlitzImeEvent, BlitzInputEvent, BlitzPointerEvent, BlitzPointerId,
-    BlitzResizeEvent, DomEvent, DomEventData, EventState, MouseEventButton, MouseEventButtons,
-    Point, PointerCoords, PointerDetails, UiEvent,
+    BlitzResizeEvent, BlitzWheelDelta, DomEvent, DomEventData, EventState, MouseEventButton,
+    MouseEventButtons, Point, PointerCoords, PointerDetails, UiEvent,
 };
 use blitz_traits::navigation::NavigationProvider;
 use blitz_traits::net::NetProvider;
 use blitz_traits::shell::{DummyShellProvider, ShellProvider, Viewport};
 use browser_abi::dom::{ElementState, NodeId as AbiNodeId};
 use browser_abi::layout::{DisplayList, LayoutBox, LayoutPoint, LayoutRect, LayoutSize};
+use browser_abi::style::OverflowMode;
 use css_cascade::computed::ResolvedStyle;
 use css_cascade::media_supports::{ColorSchemePreference, MediaEnvironment};
 use css_selectors::{MatchContext, parse_selector_list, query_selector_document};
 use dom_core::{DocumentStyleHost, DocumentTree, NodeKind, parse_html_fragment};
-use keyboard_types::Modifiers;
+use keyboard_types::{Key, Modifiers, NamedKey};
 use layout_fc::text::ParleyTextMeasurer;
 
 pub use blitz_traits::node_id::NodeId;
@@ -267,18 +268,274 @@ impl<T: Document> Document for Box<T> {
     }
 }
 
+fn clipboard_store() -> &'static Mutex<String> {
+    static CLIP: OnceLock<Mutex<String>> = OnceLock::new();
+    CLIP.get_or_init(|| Mutex::new(String::new()))
+}
+
+pub fn native_clipboard_write(text: &str) {
+    if let Ok(mut guard) = clipboard_store().lock() {
+        *guard = text.to_string();
+    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(mut child) = std::process::Command::new("clip")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(mut stdin) = child.stdin.take() {
+                use std::io::Write;
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            let _ = child.wait();
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(mut child) = std::process::Command::new("pbcopy")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(mut stdin) = child.stdin.take() {
+                use std::io::Write;
+                let _ = stdin.write_all(text.as_bytes());
+            }
+            let _ = child.wait();
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        for (cmd, args) in [("wl-copy", &[][..]), ("xclip", &["-selection", "clipboard"][..])] {
+            if let Ok(mut child) = std::process::Command::new(cmd)
+                .args(args)
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+            {
+                if let Some(mut stdin) = child.stdin.take() {
+                    use std::io::Write;
+                    let _ = stdin.write_all(text.as_bytes());
+                }
+                let _ = child.wait();
+                break;
+            }
+        }
+    }
+}
+
+pub fn native_clipboard_read() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(out) = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", "Get-Clipboard -Raw"])
+            .output()
+            && out.status.success()
+        {
+            let s = String::from_utf8_lossy(&out.stdout)
+                .trim_end_matches(&['\r', '\n'][..])
+                .to_string();
+            if !s.is_empty() {
+                return s;
+            }
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(out) = std::process::Command::new("pbpaste").output()
+            && out.status.success()
+        {
+            let s = String::from_utf8_lossy(&out.stdout).to_string();
+            if !s.is_empty() {
+                return s;
+            }
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        for (cmd, args) in [("wl-paste", &["--no-newline"][..]), ("xclip", &["-o", "-selection", "clipboard"][..])] {
+            if let Ok(out) = std::process::Command::new(cmd).args(args).output()
+                && out.status.success()
+            {
+                let s = String::from_utf8_lossy(&out.stdout).to_string();
+                if !s.is_empty() {
+                    return s;
+                }
+            }
+        }
+    }
+    clipboard_store()
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default()
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct TextEditor {
     text: String,
+    cursor: usize,
+    selection_anchor: Option<usize>,
 }
 
 impl TextEditor {
     pub fn set_text(&mut self, value: &str) {
         self.text = value.to_string();
+        self.cursor = self.text.len();
+        self.selection_anchor = None;
     }
 
     pub fn text(&self) -> &str {
         &self.text
+    }
+
+    pub fn cursor_byte_offset(&self) -> usize {
+        self.cursor.min(self.text.len())
+    }
+
+    pub fn selection_range(&self) -> Option<(usize, usize)> {
+        let anchor = self.selection_anchor?.min(self.text.len());
+        let cursor = self.cursor.min(self.text.len());
+        if anchor == cursor {
+            None
+        } else if anchor < cursor {
+            Some((anchor, cursor))
+        } else {
+            Some((cursor, anchor))
+        }
+    }
+
+    pub fn selected_text(&self) -> Option<&str> {
+        let (start, end) = self.selection_range()?;
+        self.text.get(start..end)
+    }
+
+    pub fn select_all(&mut self) {
+        self.selection_anchor = Some(0);
+        self.cursor = self.text.len();
+    }
+
+    pub fn delete_selection(&mut self) -> bool {
+        if let Some((start, end)) = self.selection_range() {
+            self.text.replace_range(start..end, "");
+            self.cursor = start;
+            self.selection_anchor = None;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn insert_str(&mut self, s: &str) {
+        self.delete_selection();
+        let pos = self.cursor.min(self.text.len());
+        self.text.insert_str(pos, s);
+        self.cursor = pos + s.len();
+        self.selection_anchor = None;
+    }
+
+    pub fn backspace(&mut self) -> bool {
+        if self.delete_selection() {
+            return true;
+        }
+        let pos = self.cursor.min(self.text.len());
+        if pos == 0 {
+            return false;
+        }
+        let prev = self.text[..pos]
+            .char_indices()
+            .next_back()
+            .map(|(i, _)| i)
+            .unwrap_or(0);
+        self.text.replace_range(prev..pos, "");
+        self.cursor = prev;
+        true
+    }
+
+    pub fn delete_forward(&mut self) -> bool {
+        if self.delete_selection() {
+            return true;
+        }
+        let pos = self.cursor.min(self.text.len());
+        if pos >= self.text.len() {
+            return false;
+        }
+        let next_len = self.text[pos..]
+            .chars()
+            .next()
+            .map(char::len_utf8)
+            .unwrap_or(0);
+        if next_len == 0 {
+            return false;
+        }
+        self.text.replace_range(pos..pos + next_len, "");
+        true
+    }
+
+    pub fn move_left(&mut self, select: bool) {
+        if select {
+            if self.selection_anchor.is_none() {
+                self.selection_anchor = Some(self.cursor);
+            }
+        } else if let Some((start, _)) = self.selection_range() {
+            self.cursor = start;
+            self.selection_anchor = None;
+            return;
+        } else {
+            self.selection_anchor = None;
+        }
+        let pos = self.cursor.min(self.text.len());
+        if pos > 0 {
+            self.cursor = self.text[..pos]
+                .char_indices()
+                .next_back()
+                .map(|(i, _)| i)
+                .unwrap_or(0);
+        }
+    }
+
+    pub fn move_right(&mut self, select: bool) {
+        if select {
+            if self.selection_anchor.is_none() {
+                self.selection_anchor = Some(self.cursor);
+            }
+        } else if let Some((_, end)) = self.selection_range() {
+            self.cursor = end;
+            self.selection_anchor = None;
+            return;
+        } else {
+            self.selection_anchor = None;
+        }
+        let pos = self.cursor.min(self.text.len());
+        if pos < self.text.len() {
+            let step = self.text[pos..]
+                .chars()
+                .next()
+                .map(char::len_utf8)
+                .unwrap_or(0);
+            self.cursor = (pos + step).min(self.text.len());
+        }
+    }
+
+    pub fn move_home(&mut self, select: bool) {
+        if select {
+            if self.selection_anchor.is_none() {
+                self.selection_anchor = Some(self.cursor);
+            }
+        } else {
+            self.selection_anchor = None;
+        }
+        self.cursor = 0;
+    }
+
+    pub fn move_end(&mut self, select: bool) {
+        if select {
+            if self.selection_anchor.is_none() {
+                self.selection_anchor = Some(self.cursor);
+            }
+        } else {
+            self.selection_anchor = None;
+        }
+        self.cursor = self.text.len();
     }
 }
 
@@ -686,18 +943,113 @@ impl CleanRoomDocument {
             size: lbox.border_box.size,
         };
         let nid = from_abi_node(lbox.node);
+        let mut content_w = lbox.content_size.width.max(lbox.border_box.size.width);
+        let mut content_h = lbox.content_size.height.max(lbox.border_box.size.height);
+        for child in &lbox.children {
+            let cw = child.border_box.origin.x + child.border_box.size.width;
+            let ch = child.border_box.origin.y + child.border_box.size.height;
+            if cw > content_w {
+                content_w = cw;
+            }
+            if ch > content_h {
+                content_h = ch;
+            }
+        }
         self.box_rects.insert(nid, abs_rect);
         self.paint_order.push(nid);
+        let max_scroll_x = (content_w - lbox.border_box.size.width).max(0.0) as f64;
+        let max_scroll_y = (content_h - lbox.border_box.size.height).max(0.0) as f64;
+        let scroll = self
+            .scroll_offsets
+            .get(&nid)
+            .copied()
+            .map(|p| Point {
+                x: p.x.clamp(0.0, max_scroll_x),
+                y: p.y.clamp(0.0, max_scroll_y),
+            })
+            .unwrap_or_default();
+        if self.scroll_offsets.contains_key(&nid) {
+            self.scroll_offsets.insert(nid, scroll);
+        }
         if let Some(node) = self.node_cache.get_mut(&nid) {
+            node.scroll_offset = scroll;
             node.final_layout_metrics = FinalLayoutMetrics {
                 rect: abs_rect,
-                scroll_w: lbox.content_size.width,
-                scroll_h: lbox.content_size.height,
+                scroll_w: content_w,
+                scroll_h: content_h,
             };
         }
+        let child_origin = LayoutPoint {
+            x: abs.x - scroll.x as f32,
+            y: abs.y - scroll.y as f32,
+        };
         for child in &lbox.children {
-            self.collect_layout_rects(child, abs);
+            self.collect_layout_rects(child, child_origin);
         }
+    }
+
+    pub fn is_scroll_container_y(&self, id: NodeId) -> bool {
+        let Some(style) = self.resolved_style(id) else {
+            return false;
+        };
+        matches!(style.base.overflow_y, OverflowMode::Auto | OverflowMode::Scroll)
+    }
+
+    pub fn scroll_container_states(&self) -> Vec<(NodeId, LayoutRect, f32, f32)> {
+        let mut out = Vec::new();
+        for (&nid, &rect) in &self.box_rects {
+            if !self.is_scroll_container_y(nid) {
+                continue;
+            }
+            let scroll_h = self
+                .node_cache
+                .get(&nid)
+                .map(|n| n.final_layout_metrics.scroll_h)
+                .unwrap_or(rect.size.height);
+            let max_scroll_y = (scroll_h - rect.size.height).max(0.0);
+            if max_scroll_y > 1.0 {
+                let scroll_y = self
+                    .scroll_offsets
+                    .get(&nid)
+                    .map(|p| p.y as f32)
+                    .unwrap_or(0.0)
+                    .clamp(0.0, max_scroll_y);
+                out.push((nid, rect, scroll_y, max_scroll_y));
+            }
+        }
+        out
+    }
+
+    /// Handles vertical mouse-wheel scrolling on the nearest `overflow-y: auto | scroll` ancestor.
+    pub fn wheel_scroll_at(&mut self, target_id: NodeId, delta_y: f64) -> bool {
+        let chain = self.node_chain(target_id);
+        for nid in chain {
+            if !self.is_scroll_container_y(nid) {
+                continue;
+            }
+            let Some(node) = self.node_cache.get(&nid) else {
+                continue;
+            };
+            let box_h = node.final_layout_metrics.rect.size.height;
+            let content_h = node.final_layout_metrics.scroll_h;
+            let max_scroll_y = (content_h - box_h).max(0.0) as f64;
+            if max_scroll_y <= 1.0 {
+                continue;
+            }
+            let cur = self.scroll_offsets.get(&nid).copied().unwrap_or_default();
+            // Positive wheel delta_y scrolls up (decreases scroll_y); negative scrolls down.
+            let next_y = (cur.y - delta_y).clamp(0.0, max_scroll_y);
+            if (next_y - cur.y).abs() > 0.01 {
+                let updated = Point { x: cur.x, y: next_y };
+                self.scroll_offsets.insert(nid, updated);
+                if let Some(node_mut) = self.node_cache.get_mut(&nid) {
+                    node_mut.scroll_offset = updated;
+                }
+                self.style_dirty = true;
+                return true;
+            }
+        }
+        false
     }
 
     pub fn get_client_bounding_rect(&self, node_id: NodeId) -> Option<ClientBoundingRect> {
@@ -1408,6 +1760,123 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
         let dom_event = DomEvent::new(target_id, dom_data);
         let mut state = self.handle_dom_event(dom_event);
 
+        if let UiEvent::Wheel(w) = &event {
+            if !state.is_cancelled() {
+                let dy = match w.delta {
+                    BlitzWheelDelta::Pixels(_, y) => y,
+                    BlitzWheelDelta::Lines(_, y) => y * 24.0,
+                };
+                self.doc.borrow_mut().wheel_scroll_at(target_id, dy);
+            }
+        }
+
+        if let UiEvent::KeyDown(k) = &event {
+            if !state.is_cancelled() {
+                let ctrl = k.modifiers.contains(Modifiers::CONTROL)
+                    || k.modifiers.contains(Modifiers::META);
+                let shift = k.modifiers.contains(Modifiers::SHIFT);
+                let alt = k.modifiers.contains(Modifiers::ALT);
+                let mut mutated_value: Option<String> = None;
+
+                {
+                    let mut d = self.doc.borrow_mut();
+                    if let Some(el) = d
+                        .node_cache
+                        .get_mut(&target_id)
+                        .and_then(|n| n.element.as_mut())
+                    {
+                        if let SpecialElementData::TextInput(ti) = &mut el.special_data {
+                            if ctrl && !alt {
+                                if let Key::Character(ref ch) = k.key {
+                                    match ch.to_ascii_lowercase().as_str() {
+                                        "a" => {
+                                            ti.editor.select_all();
+                                        }
+                                        "c" => {
+                                            let clip = ti
+                                                .editor
+                                                .selected_text()
+                                                .unwrap_or_else(|| ti.editor.text());
+                                            native_clipboard_write(clip);
+                                        }
+                                        "x" => {
+                                            let clip = ti
+                                                .editor
+                                                .selected_text()
+                                                .unwrap_or_else(|| ti.editor.text())
+                                                .to_string();
+                                            native_clipboard_write(&clip);
+                                            if ti.editor.delete_selection() {
+                                                mutated_value =
+                                                    Some(ti.editor.text().to_string());
+                                            } else if !ti.editor.text().is_empty() {
+                                                ti.editor.set_text("");
+                                                mutated_value = Some(String::new());
+                                            }
+                                        }
+                                        "v" => {
+                                            let pasted = native_clipboard_read();
+                                            if !pasted.is_empty() {
+                                                let sanitized = if ti.is_multiline {
+                                                    pasted
+                                                } else {
+                                                    pasted.replace(['\r', '\n'], " ")
+                                                };
+                                                ti.editor.insert_str(&sanitized);
+                                                mutated_value =
+                                                    Some(ti.editor.text().to_string());
+                                            }
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                            } else {
+                                match &k.key {
+                                    Key::Named(NamedKey::Backspace) => {
+                                        if ti.editor.backspace() {
+                                            mutated_value = Some(ti.editor.text().to_string());
+                                        }
+                                    }
+                                    Key::Named(NamedKey::Delete) => {
+                                        if ti.editor.delete_forward() {
+                                            mutated_value = Some(ti.editor.text().to_string());
+                                        }
+                                    }
+                                    Key::Named(NamedKey::ArrowLeft) => {
+                                        ti.editor.move_left(shift);
+                                    }
+                                    Key::Named(NamedKey::ArrowRight) => {
+                                        ti.editor.move_right(shift);
+                                    }
+                                    Key::Named(NamedKey::Home) => {
+                                        ti.editor.move_home(shift);
+                                    }
+                                    Key::Named(NamedKey::End) => {
+                                        ti.editor.move_end(shift);
+                                    }
+                                    Key::Character(ch) if !ctrl && !alt => {
+                                        if !ch.chars().all(|c| c.is_control()) {
+                                            ti.editor.insert_str(ch);
+                                            mutated_value = Some(ti.editor.text().to_string());
+                                        }
+                                    }
+                                    _ => {}
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if let Some(value) = mutated_value {
+                    let input_ev = DomEvent::new(
+                        target_id,
+                        DomEventData::Input(BlitzInputEvent { value }),
+                    );
+                    state = state.merge(&self.handle_dom_event(input_ev));
+                }
+            }
+        }
+
         if let UiEvent::Ime(ime) = &event {
             let ime_state = match ime {
                 BlitzImeEvent::Commit(committed) => {
@@ -1513,5 +1982,40 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
         self.handler
             .handle_event(&chain, &mut event, &mut wrapper, &mut state);
         state
+    }
+}
+
+#[cfg(test)]
+mod wp5_tests {
+    use super::*;
+
+    #[test]
+    fn text_editor_supports_cursor_selection_home_end_and_clipboard() {
+        let mut ed = TextEditor::default();
+        ed.set_text("https://webizen.au");
+        assert_eq!(ed.cursor_byte_offset(), 18);
+
+        ed.move_home(false);
+        assert_eq!(ed.cursor_byte_offset(), 0);
+        ed.move_right(true);
+        ed.move_right(true);
+        ed.move_right(true);
+        ed.move_right(true);
+        ed.move_right(true);
+        assert_eq!(ed.selected_text(), Some("https"));
+
+        ed.select_all();
+        assert_eq!(ed.selected_text(), Some("https://webizen.au"));
+        native_clipboard_write(ed.selected_text().unwrap());
+        assert_eq!(native_clipboard_read(), "https://webizen.au");
+
+        assert!(ed.delete_selection());
+        assert_eq!(ed.text(), "");
+        ed.insert_str(&native_clipboard_read());
+        assert_eq!(ed.text(), "https://webizen.au");
+
+        ed.move_end(false);
+        assert!(ed.backspace());
+        assert_eq!(ed.text(), "https://webizen.a");
     }
 }
