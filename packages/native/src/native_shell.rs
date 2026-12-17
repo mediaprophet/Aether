@@ -279,6 +279,11 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                     let scheme = guard.viewport().color_scheme;
                     guard.set_viewport(Viewport::new(w, h, scale.max(0.5), scheme));
                 }
+                for _ in 0..4 {
+                    if !self.doc.poll(None) {
+                        break;
+                    }
+                }
                 self.window.request_redraw();
             }
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
@@ -298,12 +303,18 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                 let lx = position.x as f32 / scale.max(0.5);
                 let ly = position.y as f32 / scale.max(0.5);
                 self.cursor_pos = (lx, ly);
+                let prev_hover = self.doc.inner().get_hover_node_id();
                 self.doc
                     .handle_ui_event(UiEvent::PointerMove(self.make_pointer(
                         lx,
                         ly,
                         MouseEventButton::Main,
                     )));
+                let next_hover = self.doc.inner().get_hover_node_id();
+                if prev_hover != next_hover || !self.buttons.is_empty() {
+                    self.doc.poll(None);
+                    self.window.request_redraw();
+                }
             }
             WindowEvent::PointerButton {
                 state,
@@ -336,6 +347,11 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                         self.buttons &= !bit;
                         self.doc
                             .handle_ui_event(UiEvent::PointerUp(self.make_pointer(lx, ly, btn)));
+                    }
+                }
+                for _ in 0..4 {
+                    if !self.doc.poll(None) {
+                        break;
                     }
                 }
                 self.window.request_redraw();
@@ -380,9 +396,10 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                 self.modifiers = m;
             }
             WindowEvent::KeyboardInput { event, .. } => {
+                let (mapped_key, mapped_code) = map_winit_key(&event.logical_key);
                 let ke = BlitzKeyEvent {
-                    key: Key::Named(keyboard_types::NamedKey::Unidentified),
-                    code: Code::Unidentified,
+                    key: mapped_key,
+                    code: mapped_code,
                     modifiers: self.modifiers,
                     location: Location::Standard,
                     is_auto_repeating: event.repeat,
@@ -398,9 +415,19 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
                     ElementState::Released => UiEvent::KeyUp(ke),
                 };
                 self.doc.handle_ui_event(ui_ev);
+                for _ in 0..4 {
+                    if !self.doc.poll(None) {
+                        break;
+                    }
+                }
                 self.window.request_redraw();
             }
             WindowEvent::RedrawRequested => {
+                for _ in 0..4 {
+                    if !self.doc.poll(None) {
+                        break;
+                    }
+                }
                 if !self.renderer.is_active() {
                     let _ = self.renderer.complete_resume();
                 }
@@ -441,6 +468,27 @@ impl<R: WindowRenderer + Clone> NativeView<R> {
             element: blitz_traits::events::Point::default(),
             active_pointers: Default::default(),
         }
+    }
+}
+
+fn map_winit_key(logical: &winit::keyboard::Key) -> (Key, Code) {
+    use keyboard_types::NamedKey as KtNamed;
+    use winit::keyboard::{Key as WKey, NamedKey as WNamed};
+    match logical {
+        WKey::Named(WNamed::Enter) => (Key::Named(KtNamed::Enter), Code::Enter),
+        WKey::Named(WNamed::Backspace) => (Key::Named(KtNamed::Backspace), Code::Backspace),
+        WKey::Named(WNamed::Delete) => (Key::Named(KtNamed::Delete), Code::Delete),
+        WKey::Named(WNamed::Tab) => (Key::Named(KtNamed::Tab), Code::Tab),
+        WKey::Named(WNamed::Escape) => (Key::Named(KtNamed::Escape), Code::Escape),
+        WKey::Character(s) if s.as_str() == " " => (Key::Character(" ".into()), Code::Space),
+        WKey::Named(WNamed::ArrowLeft) => (Key::Named(KtNamed::ArrowLeft), Code::ArrowLeft),
+        WKey::Named(WNamed::ArrowRight) => (Key::Named(KtNamed::ArrowRight), Code::ArrowRight),
+        WKey::Named(WNamed::ArrowUp) => (Key::Named(KtNamed::ArrowUp), Code::ArrowUp),
+        WKey::Named(WNamed::ArrowDown) => (Key::Named(KtNamed::ArrowDown), Code::ArrowDown),
+        WKey::Named(WNamed::Home) => (Key::Named(KtNamed::Home), Code::Home),
+        WKey::Named(WNamed::End) => (Key::Named(KtNamed::End), Code::End),
+        WKey::Character(s) => (Key::Character(s.as_str().into()), Code::Unidentified),
+        _ => (Key::Named(KtNamed::Unidentified), Code::Unidentified),
     }
 }
 

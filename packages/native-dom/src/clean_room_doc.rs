@@ -828,6 +828,10 @@ impl CleanRoomDocument {
         self.focused_node
     }
 
+    pub fn get_hover_node_id(&self) -> Option<NodeId> {
+        self.hover_node
+    }
+
     pub fn poll_subdocuments(&mut self, _cx: Option<&Waker>) -> bool {
         let mut changed = false;
         for doc in self.sub_documents.values_mut() {
