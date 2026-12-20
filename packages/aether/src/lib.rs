@@ -40,6 +40,9 @@ pub use aether_core as core;
 /// Look-Dev primitives for QualiaDB-native host applications.
 pub mod hospitality_lens;
 
+/// Reusable host-composable Aether RSX components built on [`hospitality_lens`].
+pub mod hospitality_components;
+
 /// Store/lens reactivity for fixed-size state projections.
 ///
 /// This experimental runtime is separate from the VirtualDOM signal scheduler.
@@ -156,6 +159,15 @@ pub use subsecond;
 pub use aether_asset_resolver as asset_resolver;
 
 pub mod prelude {
+    pub use crate::hospitality_components::{
+        fauna_sensorium_label, format_micro_scale_label, hardware_tier_label, maturity_tone_id,
+    };
+    #[cfg(all(feature = "html", feature = "macro"))]
+    pub use crate::hospitality_components::{
+        CommonsMaturityPill, CommonsMaturityPillProps, HardwareTierBadgeBar,
+        HardwareTierBadgeBarProps, PresentationLensBar, PresentationLensBarProps,
+        SourceWhisperPanel, SourceWhisperPanelProps,
+    };
     pub use crate::hospitality_lens::{
         AssistiveMicroLensScale, CommonsMaturityBadgeSpec, CommonsMaturityLevel,
         FaunaSensoriumTag, HARDING_FLASH_MAX_HZ, HardwareTierPreviewTag, HospitalityLensError,
