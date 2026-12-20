@@ -36,6 +36,10 @@ mod launch;
 
 pub use aether_core as core;
 
+/// Reusable Multi-Lens, `serene-hospitality-default`, `M0-M3`, `Source Whisper`, and zero-rebuild
+/// Look-Dev primitives for QualiaDB-native host applications.
+pub mod hospitality_lens;
+
 /// Store/lens reactivity for fixed-size state projections.
 ///
 /// This experimental runtime is separate from the VirtualDOM signal scheduler.
@@ -152,6 +156,14 @@ pub use subsecond;
 pub use aether_asset_resolver as asset_resolver;
 
 pub mod prelude {
+    pub use crate::hospitality_lens::{
+        AssistiveMicroLensScale, CommonsMaturityBadgeSpec, CommonsMaturityLevel,
+        FaunaSensoriumTag, HARDING_FLASH_MAX_HZ, HardwareTierPreviewTag, HospitalityLensError,
+        LiveLookDevRevision, MaturityBadgeTone, PC_PAYDOWN_LICENCE_ID, PcPaydownPolicyBadge,
+        PresentationLensKind, SERENE_HOSPITALITY_DEFAULT_ID, SereneHospitalityTokens,
+        SourceWhisperToken, validate_maturity_admission,
+    };
+
     #[cfg(feature = "refract")]
     pub use crate::refract_bridge::*;
 
