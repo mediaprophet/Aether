@@ -43,6 +43,9 @@ pub mod hospitality_lens;
 /// Reusable host-composable Aether RSX components built on [`hospitality_lens`].
 pub mod hospitality_components;
 
+/// Reusable topology-agnostic multi-display surface bindings and `OUT-05` Harding `< 3 Hz` flash guard.
+pub mod display_rig_surface;
+
 /// Store/lens reactivity for fixed-size state projections.
 ///
 /// This experimental runtime is separate from the VirtualDOM signal scheduler.
@@ -159,6 +162,11 @@ pub use subsecond;
 pub use aether_asset_resolver as asset_resolver;
 
 pub mod prelude {
+    pub use crate::display_rig_surface::{
+        DisplayRigSurfaceError, DisplayRigSurfaceSet, HARDING_MIN_LUMA_DELTA,
+        HARDING_RING_CAPACITY, HARDING_WINDOW_SECONDS, HardingFlashGuard, HardingSafetyAction,
+        SurfaceFrustumBinding,
+    };
     pub use crate::hospitality_components::{
         fauna_sensorium_label, format_micro_scale_label, hardware_tier_label, maturity_tone_id,
     };
