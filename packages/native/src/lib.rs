@@ -38,6 +38,7 @@ pub mod emf_hud_substrate;
 mod event_handlers;
 mod hooks;
 mod link_handler;
+pub mod live_polish;
 pub mod native_shell;
 pub mod paint_bridge;
 pub mod viewport;

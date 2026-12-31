@@ -14,7 +14,7 @@ mod fallback;
 #[cfg(all(feature = "gpu-cpu-fallback", not(target_arch = "wasm32")))]
 pub use fallback::FallbackScenePainter;
 #[cfg(all(feature = "gpu-cpu-fallback", not(target_arch = "wasm32")))]
-use fallback::{CpuFallback, draw_recorded};
+use fallback::{CpuFallback, draw_primary, draw_software};
 
 // Keep GPU configuration types available whenever their feature is enabled, even
 // when a higher-priority CPU/Skia renderer overrides the default hybrid renderer.
@@ -371,12 +371,12 @@ impl WindowRenderer for AetherNativeWindowRenderer {
         #[cfg(all(feature = "gpu-cpu-fallback", not(target_arch = "wasm32")))]
         {
             if let Some(renderer) = self.fallback.borrow_mut().renderer.as_mut() {
-                renderer.render(|painter| draw_recorded(painter, draw_fn));
+                renderer.render(|painter| draw_software(painter, draw_fn));
                 return;
             }
             self.inner
                 .borrow_mut()
-                .render(|painter| draw_recorded(painter, draw_fn));
+                .render(|painter| draw_primary(painter, draw_fn));
         }
         #[cfg(not(all(feature = "gpu-cpu-fallback", not(target_arch = "wasm32"))))]
         self.inner.borrow_mut().render(draw_fn);
