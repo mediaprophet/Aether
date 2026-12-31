@@ -798,6 +798,9 @@ impl CleanRoomDocument {
     }
 
     pub fn get_node_mut(&mut self, id: NodeId) -> Option<&mut Node> {
+        if self.node_cache.contains_key(&id) {
+            self.style_dirty = true;
+        }
         self.node_cache.get_mut(&id)
     }
 
@@ -895,6 +898,9 @@ impl CleanRoomDocument {
     }
 
     pub fn resolve(&mut self, _animation_time: f64) {
+        if !self.style_dirty && self.last_frame.is_some() {
+            return;
+        }
         self.init_form_editors();
         self.style_host.set_media(media_from_viewport(&self.viewport));
         self.style_host.resolve_styles(&mut self.tree, &[]);
@@ -1101,6 +1107,7 @@ impl CleanRoomDocument {
             if let Some(node) = self.node_cache.get_mut(&node_id) {
                 node.scroll_offset = offset;
             }
+            self.style_dirty = true;
         }
     }
 
@@ -1116,6 +1123,7 @@ impl CleanRoomDocument {
         if let Some(node) = self.node_cache.get_mut(&node_id) {
             node.scroll_offset = offset;
         }
+        self.style_dirty = true;
     }
 
     pub fn set_focus_to(&mut self, node_id: NodeId) {
@@ -1155,6 +1163,7 @@ impl CleanRoomDocument {
         if let Some(w) = self.widgets.get_mut(&node_id) {
             w.focus_changed(true);
         }
+        self.style_dirty = true;
     }
 
     pub fn clear_focus(&mut self) {
@@ -1173,6 +1182,7 @@ impl CleanRoomDocument {
             if let Some(w) = self.widgets.get_mut(&prev) {
                 w.focus_changed(false);
             }
+            self.style_dirty = true;
         }
     }
 
@@ -1568,20 +1578,24 @@ impl DocumentMutator<'_> {
         if let Some(mut old) = self.doc.widgets.insert(node, widget) {
             old.disconnected();
         }
+        self.doc.style_dirty = true;
     }
 
     pub fn remove_custom_widget(&mut self, node: NodeId) {
         if let Some(mut old) = self.doc.widgets.remove(&node) {
             old.disconnected();
         }
+        self.doc.style_dirty = true;
     }
 
     pub fn set_sub_document(&mut self, node: NodeId, sub_doc: Box<dyn Document>) {
         self.doc.sub_documents.insert(node, sub_doc);
+        self.doc.style_dirty = true;
     }
 
     pub fn remove_sub_document(&mut self, node: NodeId) {
         self.doc.sub_documents.remove(&node);
+        self.doc.style_dirty = true;
     }
 }
 
@@ -1663,6 +1677,7 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                             }
                         }
                         d.hover_node = hit;
+                        d.style_dirty = true;
                     }
                     hit
                 };
@@ -1675,7 +1690,10 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                     if let Some(t) = hit {
                         d.set_focus_to(t);
                     }
-                    d.hover_node = hit;
+                    if d.hover_node != hit {
+                        d.hover_node = hit;
+                        d.style_dirty = true;
+                    }
                     hit
                 };
                 (target, DomEventData::PointerDown(p.clone()))
@@ -1707,7 +1725,11 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                 (target, DomEventData::PointerCancel(p.clone()))
             }
             UiEvent::PointerLeave(p) => {
-                let target = self.doc.borrow_mut().hover_node.take();
+                let mut d = self.doc.borrow_mut();
+                let target = d.hover_node.take();
+                if target.is_some() {
+                    d.style_dirty = true;
+                }
                 (target, DomEventData::PointerLeave(p.clone()))
             }
             UiEvent::Wheel(w) => {
@@ -1868,6 +1890,7 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                 }
 
                 if let Some(value) = mutated_value {
+                    self.doc.borrow_mut().style_dirty = true;
                     let input_ev = DomEvent::new(
                         target_id,
                         DomEventData::Input(BlitzInputEvent { value }),
@@ -1915,6 +1938,7 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                                 })
                         };
                         if let Some(value) = new_val {
+                            self.doc.borrow_mut().style_dirty = true;
                             let input_ev = DomEvent::new(
                                 target_id,
                                 DomEventData::Input(BlitzInputEvent { value }),
@@ -1956,6 +1980,7 @@ impl<'a, H: EventHandler> EventDriver<'a, H> {
                             })
                     };
                     if let Some(value) = new_val {
+                        self.doc.borrow_mut().style_dirty = true;
                         let input_ev = DomEvent::new(
                             target_id,
                             DomEventData::Input(BlitzInputEvent { value }),
@@ -2017,5 +2042,31 @@ mod wp5_tests {
         ed.move_end(false);
         assert!(ed.backspace());
         assert_eq!(ed.text(), "https://webizen.a");
+    }
+
+    #[test]
+    fn resolve_skips_clean_document_and_mutations_redirty() {
+        let mut doc = BaseDocument::new(DocumentConfig {
+            viewport: Some(Viewport::new(800, 600, 1.0, Default::default())),
+            ..Default::default()
+        });
+        assert!(doc.style_dirty);
+        doc.resolve(0.0);
+        assert!(!doc.style_dirty);
+        let first_frame = doc.last_frame.as_ref().expect("frame produced") as *const _;
+
+        // Clean resolve must be a no-op preserving the cached frame.
+        doc.resolve(0.0);
+        assert!(!doc.style_dirty);
+        let second_frame = doc.last_frame.as_ref().expect("frame kept") as *const _;
+        assert_eq!(first_frame, second_frame);
+
+        doc.set_viewport(Viewport::new(1024, 768, 1.0, Default::default()));
+        assert!(doc.style_dirty);
+        doc.resolve(0.0);
+        assert!(!doc.style_dirty);
+
+        doc.scroll_to(NodeId::from_u64(0), 0.0, 24.0, ScrollBehavior::Instant);
+        assert!(doc.style_dirty);
     }
 }

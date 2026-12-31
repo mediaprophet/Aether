@@ -48,3 +48,7 @@ tmp/
 
 # External macos drives have extra ._ files
 ._*
+
+# Python bytecode caches
+__pycache__/
+*.pyc

@@ -12,9 +12,25 @@ use parley::{FontContext, FontFamily, FontWeight, Layout, LayoutContext, Positio
 use peniko::kurbo::{Affine, Rect, RoundedRect, RoundedRectRadii, Stroke, Vec2};
 use peniko::{BlendMode, Color, Fill, Style};
 
+const TEXT_CACHE_MAX_ENTRIES: usize = 512;
+const TEXT_CACHE_MAX_LEN: usize = 256;
+
+struct CachedGlyphRun {
+    font: peniko::FontData,
+    font_size: f32,
+    normalized_coords: Vec<i16>,
+    glyphs: Vec<anyrender::Glyph>,
+}
+
+struct CachedParleyText {
+    runs: Vec<CachedGlyphRun>,
+    max_advance: f64,
+}
+
 pub struct PaintTextCache {
     font_cx: FontContext,
     layout_cx: LayoutContext<()>,
+    shaped_cache: std::collections::HashMap<(String, u32), CachedParleyText>,
 }
 
 impl Default for PaintTextCache {
@@ -28,7 +44,66 @@ impl PaintTextCache {
         Self {
             font_cx: FontContext::new(),
             layout_cx: LayoutContext::new(),
+            shaped_cache: std::collections::HashMap::new(),
         }
+    }
+
+    fn build_shaped(&mut self, text: &str, font_size_px: f32) -> CachedParleyText {
+        let mut builder = self
+            .layout_cx
+            .ranged_builder(&mut self.font_cx, text, 1.0, true);
+        builder.push_default(StyleProperty::FontFamily(FontFamily::named("Segoe UI")));
+        builder.push_default(StyleProperty::FontWeight(FontWeight::MEDIUM));
+        builder.push_default(StyleProperty::FontSize(font_size_px.max(1.0)));
+        let mut layout: Layout<()> = builder.build(text);
+        layout.break_all_lines(None);
+
+        let mut runs = Vec::new();
+        let mut max_advance = 0.0_f64;
+        for line in layout.lines() {
+            for pitem in line.items() {
+                if let PositionedLayoutItem::GlyphRun(run) = pitem {
+                    let mut x = run.offset();
+                    let glyphs: Vec<anyrender::Glyph> = run
+                        .glyphs()
+                        .map(|g| {
+                            let gx = x + g.x;
+                            x += g.advance;
+                            anyrender::Glyph {
+                                id: g.id,
+                                x: gx,
+                                y: g.y,
+                            }
+                        })
+                        .collect();
+                    max_advance = max_advance.max(f64::from(x));
+                    let inner = run.run();
+                    runs.push(CachedGlyphRun {
+                        font: inner.font().clone(),
+                        font_size: inner.font_size(),
+                        normalized_coords: inner
+                            .normalized_coords()
+                            .iter()
+                            .map(|c| c.to_bits())
+                            .collect(),
+                        glyphs,
+                    });
+                }
+            }
+        }
+        CachedParleyText { runs, max_advance }
+    }
+
+    fn get_or_shape(&mut self, text: &str, font_size_px: f32) -> &CachedParleyText {
+        let key = (text.to_string(), font_size_px.max(1.0).to_bits());
+        if !self.shaped_cache.contains_key(&key) {
+            if self.shaped_cache.len() >= TEXT_CACHE_MAX_ENTRIES {
+                self.shaped_cache.clear();
+            }
+            let built = self.build_shaped(text, font_size_px);
+            self.shaped_cache.insert(key.clone(), built);
+        }
+        self.shaped_cache.get(&key).expect("just inserted")
     }
 }
 
@@ -61,22 +136,31 @@ fn radii_for_style(style: &ComputedStyles, rect: &LayoutRect) -> Option<RoundedR
     }
 }
 
+fn radii_bucket_key(rect: &LayoutRect) -> (i32, i32) {
+    (rect.origin.x.floor() as i32, rect.origin.y.floor() as i32)
+}
+
 fn lookup_radii(
-    entries: &[(LayoutRect, RoundedRectRadii)],
+    entries: &std::collections::HashMap<(i32, i32), Vec<(LayoutRect, RoundedRectRadii)>>,
     rect: &LayoutRect,
 ) -> Option<RoundedRectRadii> {
-    entries.iter().find_map(|(r, radii)| {
-        let eps = 0.75_f32;
-        if (r.origin.x - rect.origin.x).abs() <= eps
-            && (r.origin.y - rect.origin.y).abs() <= eps
-            && (r.size.width - rect.size.width).abs() <= eps
-            && (r.size.height - rect.size.height).abs() <= eps
-        {
-            Some(*radii)
-        } else {
-            None
+    let (bx, by) = radii_bucket_key(rect);
+    let eps = 0.75_f32;
+    for dy in -1..=1 {
+        for dx in -1..=1 {
+            if let Some(bucket) = entries.get(&(bx + dx, by + dy)) {
+                if let Some((_, radii)) = bucket.iter().find(|(r, _)| {
+                    (r.origin.x - rect.origin.x).abs() <= eps
+                        && (r.origin.y - rect.origin.y).abs() <= eps
+                        && (r.size.width - rect.size.width).abs() <= eps
+                        && (r.size.height - rect.size.height).abs() <= eps
+                }) {
+                    return Some(*radii);
+                }
+            }
         }
-    })
+    }
+    None
 }
 
 fn measure_parley_advance(
@@ -87,27 +171,37 @@ fn measure_parley_advance(
     if text.is_empty() {
         return 0.0;
     }
-    let mut builder = text_cache
-        .layout_cx
-        .ranged_builder(&mut text_cache.font_cx, text, 1.0, true);
-    builder.push_default(StyleProperty::FontFamily(FontFamily::named("Segoe UI")));
-    builder.push_default(StyleProperty::FontWeight(FontWeight::MEDIUM));
-    builder.push_default(StyleProperty::FontSize(font_size_px.max(1.0)));
-    let mut layout: Layout<()> = builder.build(text);
-    layout.break_all_lines(None);
-    let mut max_advance = 0.0_f64;
-    for line in layout.lines() {
-        for pitem in line.items() {
-            if let PositionedLayoutItem::GlyphRun(run) = pitem {
-                let mut x = run.offset();
-                for g in run.glyphs() {
-                    x += g.advance;
-                }
-                max_advance = max_advance.max(f64::from(x));
-            }
-        }
+    if text.len() <= TEXT_CACHE_MAX_LEN {
+        return text_cache.get_or_shape(text, font_size_px).max_advance;
     }
-    max_advance
+    text_cache.build_shaped(text, font_size_px).max_advance
+}
+
+fn emit_cached_runs(
+    scene: &mut impl PaintScene,
+    shaped: &CachedParleyText,
+    brush_color: Color,
+    origin_x: f64,
+    origin_y: f64,
+    scale_affine: Affine,
+) -> f64 {
+    let run_transform = scale_affine * Affine::translate((origin_x, origin_y));
+    for run in &shaped.runs {
+        scene.draw_glyphs(
+            &run.font,
+            run.font_size,
+            true,
+            &run.normalized_coords,
+            Vec2::ZERO,
+            &Style::Fill(Fill::NonZero),
+            brush_color,
+            1.0,
+            run_transform,
+            None,
+            run.glyphs.iter().copied(),
+        );
+    }
+    shaped.max_advance
 }
 
 fn draw_parley_text(
@@ -123,58 +217,12 @@ fn draw_parley_text(
     if text.is_empty() {
         return 0.0;
     }
-    let mut builder = text_cache
-        .layout_cx
-        .ranged_builder(&mut text_cache.font_cx, text, 1.0, true);
-    builder.push_default(StyleProperty::FontFamily(FontFamily::named("Segoe UI")));
-    builder.push_default(StyleProperty::FontWeight(FontWeight::MEDIUM));
-    builder.push_default(StyleProperty::FontSize(font_size_px.max(1.0)));
-    let mut layout: Layout<()> = builder.build(text);
-    layout.break_all_lines(None);
-
-    let mut max_advance = 0.0_f64;
-    for line in layout.lines() {
-        for pitem in line.items() {
-            if let PositionedLayoutItem::GlyphRun(run) = pitem {
-                let mut x = run.offset();
-                let glyphs: Vec<anyrender::Glyph> = run
-                    .glyphs()
-                    .map(|g| {
-                        let gx = x + g.x;
-                        x += g.advance;
-                        anyrender::Glyph {
-                            id: g.id,
-                            x: gx,
-                            y: g.y,
-                        }
-                    })
-                    .collect();
-                max_advance = max_advance.max(f64::from(x));
-                let font = run.run().font();
-                let run_transform = scale_affine * Affine::translate((origin_x, origin_y));
-                let normalized_coords: Vec<i16> = run
-                    .run()
-                    .normalized_coords()
-                    .iter()
-                    .map(|c| c.to_bits())
-                    .collect();
-                scene.draw_glyphs(
-                    font,
-                    run.run().font_size(),
-                    true,
-                    &normalized_coords,
-                    Vec2::ZERO,
-                    &Style::Fill(Fill::NonZero),
-                    brush_color,
-                    1.0,
-                    run_transform,
-                    None,
-                    glyphs.into_iter(),
-                );
-            }
-        }
+    if text.len() <= TEXT_CACHE_MAX_LEN {
+        let shaped = text_cache.get_or_shape(text, font_size_px);
+        return emit_cached_runs(scene, shaped, brush_color, origin_x, origin_y, scale_affine);
     }
-    max_advance
+    let shaped = text_cache.build_shaped(text, font_size_px);
+    emit_cached_runs(scene, &shaped, brush_color, origin_x, origin_y, scale_affine)
 }
 
 /// Paints the clean-room `DisplayList`, live `<input>` text/carets, and any mounted custom widgets into an `anyrender::PaintScene`.
@@ -184,26 +232,29 @@ pub fn paint_document_to_scene(
     scale: f64,
     text_cache: &mut PaintTextCache,
 ) {
-    let dl = match doc.display_list() {
-        Some(dl) => dl.clone(),
-        None => return,
-    };
+    if doc.display_list().is_none() {
+        return;
+    }
 
-    // Precompute rounded-corner lookup from resolved box styles.
-    let rounded_boxes: Vec<(LayoutRect, RoundedRectRadii)> = doc
-        .box_rects
-        .iter()
-        .filter_map(|(&nid, &rect)| {
-            let st = doc.resolved_style(nid)?;
-            let radii = radii_for_style(st, &rect)?;
-            Some((rect, radii))
-        })
-        .collect();
+    // Precompute O(1) spatially bucketed rounded-corner lookup from resolved box styles.
+    let mut rounded_boxes: std::collections::HashMap<(i32, i32), Vec<(LayoutRect, RoundedRectRadii)>> =
+        std::collections::HashMap::with_capacity(doc.box_rects.len());
+    for (&nid, &rect) in &doc.box_rects {
+        if let Some(st) = doc.resolved_style(nid)
+            && let Some(radii) = radii_for_style(st, &rect)
+        {
+            rounded_boxes
+                .entry(radii_bucket_key(&rect))
+                .or_default()
+                .push((rect, radii));
+        }
+    }
 
     let scale_affine = Affine::scale(scale);
-    let mut layer_depth: usize = 0;
+    if let Some(dl) = doc.display_list() {
+        let mut layer_depth: usize = 0;
 
-    for item in &dl.items {
+        for item in &dl.items {
         match item {
             DisplayItem::StackingContextPush {
                 bounds, opacity, ..
@@ -349,9 +400,10 @@ pub fn paint_document_to_scene(
         }
     }
 
-    while layer_depth > 0 {
-        scene.pop_layer();
-        layer_depth -= 1;
+        while layer_depth > 0 {
+            scene.pop_layer();
+            layer_depth -= 1;
+        }
     }
 
     // Paint subtle hover highlight on interactive hovered elements (`button`, `a`, `input`)

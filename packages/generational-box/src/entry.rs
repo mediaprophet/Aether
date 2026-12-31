@@ -21,12 +21,17 @@ impl<T> RcStorageEntry<T> {
     }
 
     pub fn add_ref(&self) {
-        self.ref_count.fetch_add(1, Ordering::SeqCst);
+        self.ref_count.fetch_add(1, Ordering::Relaxed);
     }
 
     pub fn drop_ref(&self) -> bool {
-        let new_ref_count = self.ref_count.fetch_sub(1, Ordering::SeqCst);
-        new_ref_count == 0
+        let prev = self.ref_count.fetch_sub(1, Ordering::Release);
+        if prev == 0 {
+            std::sync::atomic::fence(Ordering::Acquire);
+            true
+        } else {
+            false
+        }
     }
 }
 

@@ -189,7 +189,15 @@ dependencies = [
 [[package]]
 name = "anvil-core"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c#4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=821d20ff1488c4f57267ead34d43538389fd009c#821d20ff1488c4f57267ead34d43538389fd009c"
+
+[[package]]
+name = "anvil-gpu"
+version = "0.1.0"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=821d20ff1488c4f57267ead34d43538389fd009c#821d20ff1488c4f57267ead34d43538389fd009c"
+dependencies = [
+ "anvil-core",
+]
 
 [[package]]
 name = "anyhow"
@@ -418,6 +426,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "aws-lc-rs"
+version = "1.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"
+dependencies = [
+ "aws-lc-sys",
+ "zeroize",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.48.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
+ "pkg-config",
+]
+
+[[package]]
 name = "axum"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -483,6 +513,16 @@ name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+
+[[package]]
+name = "basisu"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fa6599689dacf7411a7b8529925ab952ead3fa57a1566dc06fc17f85bbe7c65d"
+dependencies = [
+ "portable-atomic",
+ "ruzstd",
+]
 
 [[package]]
 name = "bit-set"
@@ -799,6 +839,15 @@ dependencies = [
  "block-buffer 0.12.1",
  "crypto-common 0.2.2",
  "inout 0.2.6",
+]
+
+[[package]]
+name = "cmake"
+version = "0.1.58"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
+dependencies = [
+ "cc",
 ]
 
 [[package]]
@@ -1193,6 +1242,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "dunce"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+
+[[package]]
 name = "ed25519"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1264,8 +1319,8 @@ dependencies = [
 
 [[package]]
 name = "etalon"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -1280,7 +1335,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "js-sys",
  "log",
- "naga",
+ "prism",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -1292,8 +1347,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-core"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -1307,16 +1362,16 @@ dependencies = [
  "etalon-core-deps-linux-android-bsd",
  "etalon-core-deps-windows",
  "etalon-hal",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "hashbrown 0.17.1",
  "indexmap",
  "log",
  "macro_rules_attribute",
- "naga",
- "naga-types",
  "num-traits",
+ "prism",
+ "prism-types",
  "profiling",
  "raw-window-handle",
  "rustc-hash 1.1.0",
@@ -1328,40 +1383,40 @@ dependencies = [
 
 [[package]]
 name = "etalon-core-deps-apple"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-emscripten"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-linux-android-bsd"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-windows"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-diagnostics"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "ciborium",
  "rayon",
@@ -1371,8 +1426,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-hal"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -1383,7 +1438,7 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "cfg_aliases",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "glow",
@@ -1395,8 +1450,6 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga",
- "naga-types",
  "ndk-sys",
  "objc2",
  "objc2-core-foundation",
@@ -1405,6 +1458,8 @@ dependencies = [
  "objc2-metal",
  "objc2-quartz-core",
  "ordered-float",
+ "prism",
+ "prism-types",
  "profiling",
  "range-alloc",
  "raw-window-handle",
@@ -1423,8 +1478,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-inference"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bytemuck",
  "etalon-inference-kernel",
@@ -1441,18 +1496,18 @@ dependencies = [
 
 [[package]]
 name = "etalon-inference-contract"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 
 [[package]]
 name = "etalon-inference-kernel"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 
 [[package]]
 name = "etalon-inference-lab"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "ciborium",
  "etalon-diagnostics",
@@ -1467,8 +1522,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-model"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bytemuck",
  "etalon-inference-kernel",
@@ -1478,8 +1533,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-model-io"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "memmap2",
  "sha2 0.10.9",
@@ -1487,18 +1542,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "etalon-naga-bridge"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
-dependencies = [
- "etalon-types",
- "naga",
-]
-
-[[package]]
 name = "etalon-nquin"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1507,16 +1553,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "etalon-render"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+name = "etalon-prism-bridge"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
+ "etalon-types",
+ "prism",
+]
+
+[[package]]
+name = "etalon-render"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+dependencies = [
+ "basisu",
  "bytemuck",
+ "etalon-wgsl-forge",
  "flate2",
  "js-sys",
  "log",
- "naga",
+ "prism",
+ "ruzstd",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "wasm-bindgen",
  "zstd",
@@ -1524,23 +1583,23 @@ dependencies = [
 
 [[package]]
 name = "etalon-resources"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 
 [[package]]
 name = "etalon-sense-core"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 
 [[package]]
 name = "etalon-signal"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 
 [[package]]
 name = "etalon-sim"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bytemuck",
  "etalon-render",
@@ -1550,8 +1609,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-sync"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -1563,8 +1622,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-tensor"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1577,15 +1636,15 @@ dependencies = [
 
 [[package]]
 name = "etalon-types"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "naga-types",
+ "prism-types",
  "raw-window-handle",
  "serde",
  "static_assertions",
@@ -1594,8 +1653,8 @@ dependencies = [
 
 [[package]]
 name = "etalon-vibe"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
  "etalon-nquin",
  "etalon-resources",
@@ -1607,14 +1666,16 @@ dependencies = [
 
 [[package]]
 name = "etalon-wgsl-forge"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 dependencies = [
+ "anvil-gpu",
  "blake3",
  "bytemuck",
  "etalon-signal",
  "hashbrown 0.17.1",
  "log",
+ "prism",
  "serde",
  "serde_json",
  "tempfile",
@@ -2747,43 +2808,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "naga"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
-dependencies = [
- "arrayvec",
- "bit-set",
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "log",
- "naga-types",
- "num-traits",
- "once_cell",
- "rustc-hash 1.1.0",
- "spirv",
- "thiserror 2.0.21",
- "unicode-ident",
-]
-
-[[package]]
-name = "naga-types"
-version = "0.0.2"
-source = "git+https://github.com/mediaprophet/etalon.git?rev=d4a6af1ad689c82696a07d68fb9999e8f301170d#d4a6af1ad689c82696a07d68fb9999e8f301170d"
-dependencies = [
- "bytemuck",
- "hashbrown 0.17.1",
- "indexmap",
- "rustc-hash 1.1.0",
- "serde",
-]
-
-[[package]]
 name = "ndk-sys"
 version = "0.6.0+11769913"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3286,6 +3310,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
+name = "prism"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+dependencies = [
+ "arrayvec",
+ "bit-set",
+ "bitflags 2.13.2",
+ "cfg-if",
+ "cfg_aliases",
+ "codespan-reporting",
+ "half",
+ "hashbrown 0.17.1",
+ "indexmap",
+ "libm",
+ "log",
+ "num-traits",
+ "once_cell",
+ "prism-types",
+ "rustc-hash 1.1.0",
+ "spirv",
+ "thiserror 2.0.21",
+ "unicode-ident",
+]
+
+[[package]]
+name = "prism-types"
+version = "0.0.3"
+source = "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
+dependencies = [
+ "bytemuck",
+ "hashbrown 0.17.1",
+ "indexmap",
+ "rustc-hash 1.1.0",
+ "serde",
+]
+
+[[package]]
 name = "proc-macro-crate"
 version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3362,6 +3423,7 @@ dependencies = [
  "atoi",
  "axum",
  "base64 0.23.1",
+ "basisu",
  "blake3",
  "boringtun",
  "bytemuck",
@@ -3440,6 +3502,7 @@ dependencies = [
  "rtrb",
  "rustls",
  "rustls-pki-types",
+ "ruzstd",
  "serde",
  "serde-wasm-bindgen",
  "serde_bytes",
@@ -3448,6 +3511,7 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.1",
  "sha3 0.12.0",
+ "subtle",
  "sysinfo",
  "tempfile",
  "tokio",
@@ -3816,9 +3880,9 @@ version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
+ "aws-lc-rs",
  "log",
  "once_cell",
- "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",
@@ -3879,6 +3943,7 @@ version = "0.103.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
 dependencies = [
+ "aws-lc-rs",
  "ring",
  "rustls-pki-types",
  "untrusted",
@@ -3889,6 +3954,12 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "ruzstd"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5"
 
 [[package]]
 name = "ryu"

@@ -418,7 +418,10 @@ debug = "line-tables-only"
 # our release profile should be fast to compile and fast to run
 # when we ship our CI builds, we turn on LTO which improves perf leftover by turning on incremental
 [profile.release]
-incremental = true
+opt-level = 3
+lto = "thin"
+strip = "symbols"
+incremental = false
 
 # crank up the opt level for wasm-split-cli in dev mode
 # important here that lto is on and the debug symbols are present (since they're used by wasm-opt)
@@ -427,6 +430,7 @@ inherits = "release"
 opt-level = 'z'
 lto = true
 debug = true
+strip = "none"
 
 # a profile for running the CLI that's also incremental
 [profile.cli-release-dev]

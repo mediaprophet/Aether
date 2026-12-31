@@ -163,9 +163,13 @@ export class NativeInterpreter extends JSChannel_ {
 
   fetchAgainstHost(path: string, data: { [key: string]: any }): Promise<Response> {
     let encoded_data = new TextEncoder().encode(JSON.stringify(data));
-    const base64data = btoa(
-      String.fromCharCode.apply(null, Array.from(encoded_data))
-    );
+    let binary = "";
+    const CHUNK = 8192;
+    for (let i = 0; i < encoded_data.length; i += CHUNK) {
+      const slice = encoded_data.subarray(i, Math.min(i + CHUNK, encoded_data.length));
+      binary += String.fromCharCode.apply(null, Array.from(slice));
+    }
+    const base64data = btoa(binary);
 
     return fetch(`${this.baseUri}/${path}`, {
       method: "GET",
