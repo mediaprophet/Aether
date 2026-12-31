@@ -932,7 +932,7 @@ fn actual_bytecode_cannot_stage_without_native_transaction_admission() {
         Some(&mut gate),
     );
     vm.run().unwrap();
-    let term = Value::QuinRef(QuinRef::from_raw(
+    let term = Value::quin_ref(QuinRef::from_raw(
         1,
         2,
         3,
