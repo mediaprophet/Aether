@@ -234,13 +234,13 @@ css-layout-bridge = { path = "vendor/chora/css-layout-bridge" }
 parley = { version = "0.13.0", default-features = false, features = ["system"] }
 peniko = { version = "0.6.1", default-features = false }
 anyrender = { version = "0.14.0" }
-anyrender_vello = { package = "vector-gpu-render-adapter", version = "=0.15.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
-anyrender_vello_cpu = { package = "vector-cpu-render-adapter", version = "=0.18.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
-anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
-anyrender_skia = { package = "vector-skia-render-adapter", version = "=0.12.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
-etalon-context = { package = "gpu-device-context", version = "=0.10.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
+anyrender_vello = { package = "vector-gpu-render-adapter", version = "=0.15.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
+anyrender_vello_cpu = { package = "vector-cpu-render-adapter", version = "=0.18.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
+anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
+anyrender_skia = { package = "vector-skia-render-adapter", version = "=0.12.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
+etalon-context = { package = "gpu-device-context", version = "=0.10.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
 etalon = { default-features = false, version = "=0.0.3", git = "https://github.com/mediaprophet/etalon.git", rev = "f447757b933c9195d2c746b03aa63672f8a0c433" }
-vello = { package = "vector-compute-renderer", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "dfd4930450a0125df564946d5062ff656a2db394" }
+vello = { package = "vector-compute-renderer", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
 winit = { version = "=0.31.0-beta.3" }
 atomic_refcell = "0.1.13"
 
