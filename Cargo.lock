@@ -6600,7 +6600,7 @@ dependencies = [
 [[package]]
 name = "gpu-device-context"
 version = "0.10.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "etalon",
  "futures-intrusive",
@@ -10523,7 +10523,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 [[package]]
 name = "pixel-buffer-output"
 version = "0.17.2"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -10536,7 +10536,7 @@ dependencies = [
 [[package]]
 name = "pixel-window-render-adapter"
 version = "0.9.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -14537,7 +14537,7 @@ dependencies = [
 [[package]]
 name = "vector-cpu-render-adapter"
 version = "0.18.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "anyrender",
  "bytemuck",
@@ -14555,7 +14555,7 @@ dependencies = [
 [[package]]
 name = "vector-gpu-render-adapter"
 version = "0.15.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -14573,7 +14573,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-render-adapter"
 version = "0.11.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "anyrender",
  "debug_timer",
@@ -14593,7 +14593,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-renderer"
 version = "0.3.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -14608,7 +14608,7 @@ dependencies = [
 [[package]]
 name = "vector-hybrid-shaders"
 version = "0.3.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "prism",
  "wesl",
@@ -14620,7 +14620,7 @@ dependencies = [
 [[package]]
 name = "vector-skia-render-adapter"
 version = "0.12.0"
-source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=4c26dddc5a54f2bf165e8318c15dc506d4f08546#4c26dddc5a54f2bf165e8318c15dc506d4f08546"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=dfd4930450a0125df564946d5062ff656a2db394#dfd4930450a0125df564946d5062ff656a2db394"
 dependencies = [
  "anyrender",
  "ash",
