@@ -1,13 +1,11 @@
 // Copyright (c) 2026 Timothy Charles Holborn.
 // SPDX-License-Identifier: CC-BY-NC-ND-4.0
 //! Canonical project-graph access on a native owner, separate from daemon globals.
-use qualia_core_db::{
-    NQuin,
-    vibe_host::native_authority::{
-        NativeAuthority, SessionHandle,
-        graph::{
-            GraphError, GraphRead, GraphReceipt, GraphScope, GraphSubscription, SignedGraphGrant,
-        },
+use qualia_core_db::NQuin;
+use qualia_poet_host::native_authority::{
+    NativeAuthority, SessionHandle,
+    graph::{
+        GraphError, GraphRead, GraphReceipt, GraphScope, GraphSubscription, SignedGraphGrant,
     },
 };
 use std::{
@@ -137,8 +135,8 @@ impl Drop for NativeGraphView {
 /// The supplied Sentinel governs extensions; graph effects use the separate
 /// signed NativeAuthority scope and durable journal, never inferred `requires`.
 pub type NativeGraphRuntime<'policy> = crate::QualiaRuntime<
-    qualia_core_db::vibe_host::native_authority::graph::NativeGraphHost,
-    qualia_core_db::vibe_host::vibe_sentinel::WebizenSentinelGate<'policy>,
+    qualia_poet_host::native_authority::graph::NativeGraphHost,
+    qualia_poet_host::vibe_sentinel::WebizenSentinelGate<'policy>,
 >;
 
 /// Compose already-adopted authority and native session with explicit graph rights.
@@ -149,12 +147,12 @@ pub fn native_graph_runtime<'policy>(
     authority: Arc<NativeAuthority>,
     session: &SessionHandle,
     grant: &SignedGraphGrant,
-    gate: qualia_core_db::vibe_host::vibe_sentinel::WebizenSentinelGate<'policy>,
+    gate: qualia_poet_host::vibe_sentinel::WebizenSentinelGate<'policy>,
     mut limits: crate::ExecutionLimits,
     ui: crate::UiSender,
     cancelled: Arc<AtomicBool>,
 ) -> Result<NativeGraphRuntime<'policy>, crate::HostError> {
-    use qualia_core_db::vibe_host::native_authority::graph::NativeGraphHost;
+    use qualia_poet_host::native_authority::graph::NativeGraphHost;
     let scope = authority
         .bind_graph_scope(session, grant)
         .map_err(crate::HostError::Graph)?;

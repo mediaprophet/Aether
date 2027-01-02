@@ -1,4 +1,7 @@
-# Communicating with JavaScript
+# Communicating with JavaScript (Legacy Web Compatibility Only)
+
+> **Architectural Boundary Notice (`Document::eval` != VibeScript):**
+> `document::eval` / `Document::eval` is strictly a legacy **JavaScript** compatibility hook for traditional web, WebView, and LiveView targets. On native human-centric GPU targets (`aether-native`), `Document::eval` intentionally remains `NoOpDocument`. Never pass VibeScript (`.vibe`) source to `document::eval`; register typed VibeScript modules and invoke governed entrypoints through `aether_document::VibeScriptHost` and `aether-qualia-host`.
 
 You can use the `eval` function to execute JavaScript code in your application with the desktop, mobile, web or liveview renderers. Eval takes a block of JavaScript code (that may be asynchronous) and returns a `Eval` object that you can use to send data to the JavaScript code and receive data from it.
 

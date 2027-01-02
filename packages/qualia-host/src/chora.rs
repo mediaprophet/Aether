@@ -7,7 +7,8 @@ use aether_chora_bridge_protocol::{
     CallerContext, Control, ControlEnvelope, ExecutionProfile, MAX_DEADLINE_SECS, MAX_PENDING,
     MAX_REPLY_BYTES, Nonce, ReplyError, RouteStamp,
 };
-use qualia_core_db::{NQuin, vibe_host::native_authority::graph::GraphError};
+use qualia_core_db::NQuin;
+use qualia_poet_host::native_authority::graph::GraphError;
 use serde::Serialize;
 use std::{
     io::Write,

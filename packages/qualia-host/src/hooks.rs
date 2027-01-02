@@ -10,7 +10,7 @@ use crate::{
 };
 use aether_core::{spawn, try_consume_context, use_drop, use_hook};
 use aether_signals::{ReadableExt, Signal, WritableExt};
-use qualia_core_db::vibe_host::native_authority::{
+use qualia_poet_host::native_authority::{
     NativeAuthority, SourceReviewRequest, WorkflowEvidence,
     graph::{GraphError, GraphRead},
 };

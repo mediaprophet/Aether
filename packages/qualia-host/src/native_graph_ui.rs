@@ -3,7 +3,7 @@
 //! Component-owned polling of canonical authority graphs.
 use crate::{GraphSnapshot, NativeGraphView};
 use aether_core::{Task, spawn, use_hook};
-use qualia_core_db::vibe_host::native_authority::graph::GraphError;
+use qualia_poet_host::native_authority::graph::GraphError;
 use std::{
     future::Future,
     sync::{

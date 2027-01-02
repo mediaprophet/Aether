@@ -38,7 +38,7 @@ impl Default for ExecutionLimits {
 pub enum HostError {
     InvalidLimits,
     MissingQualiaFoundation,
-    Graph(qualia_core_db::vibe_host::native_authority::graph::GraphError),
+    Graph(qualia_poet_host::native_authority::graph::GraphError),
     SourceTooLarge,
     ResultTooLarge,
     QueueFull,

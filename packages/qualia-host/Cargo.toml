@@ -17,6 +17,7 @@ serde_json = "1"
 vibe = { path = "../../../qualiaDB/crates/vibe" }
 vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
 qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false }
+qualia-poet-host = { path = "../../../qualiaDB/crates/qualia-poet-host", default-features = false }
 qualia-cooperative-core = { path = "../../../qualiaDB/crates/qualia-cooperative-core" }
 
 [dev-dependencies]
@@ -32,3 +33,36 @@ chora-client = ["dep:aether-chora-client"]
 # Etalon's bridge must use the exact ABI package used by the canonical engine.
 [patch."https://github.com/mediaprophet/vibe-script.git"]
 vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
+
+[patch."https://github.com/mediaprophet/etalon.git"]
+prism = { path = "../../../etalon/prism" }
+prism-types = { path = "../../../etalon/prism-types" }
+etalon = { path = "../../../etalon/etalon" }
+etalon-hal = { path = "../../../etalon/etalon-hal" }
+etalon-core = { path = "../../../etalon/etalon-core" }
+etalon-types = { path = "../../../etalon/etalon-types" }
+etalon-sync = { path = "../../../etalon/etalon-sync" }
+etalon-prism-bridge = { path = "../../../etalon/etalon-prism-bridge" }
+etalon-core-deps-apple = { path = "../../../etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "../../../etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "../../../etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "../../../etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "../../../etalon/etalon-core/platform-deps/windows" }
+etalon-agent = { path = "../../../etalon/crates/etalon-agent" }
+etalon-diagnostics = { path = "../../../etalon/crates/etalon-diagnostics" }
+etalon-inference = { path = "../../../etalon/crates/etalon-inference" }
+etalon-inference-contract = { path = "../../../etalon/crates/etalon-inference-contract" }
+etalon-inference-kernel = { path = "../../../etalon/crates/etalon-inference-kernel" }
+etalon-inference-lab = { path = "../../../etalon/crates/etalon-inference-lab" }
+etalon-model = { path = "../../../etalon/crates/etalon-model" }
+etalon-model-io = { path = "../../../etalon/crates/etalon-model-io" }
+etalon-nquin = { path = "../../../etalon/crates/etalon-nquin" }
+etalon-render = { path = "../../../etalon/crates/etalon-render" }
+etalon-resources = { path = "../../../etalon/crates/etalon-resources" }
+etalon-sense-core = { path = "../../../etalon/crates/etalon-sense-core" }
+etalon-signal = { path = "../../../etalon/crates/etalon-signal" }
+etalon-sim = { path = "../../../etalon/crates/etalon-sim" }
+etalon-tensor = { path = "../../../etalon/crates/etalon-tensor" }
+etalon-vibe = { path = "../../../etalon/crates/etalon-vibe" }
+etalon-wasm = { path = "../../../etalon/crates/etalon-wasm" }
+etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge" }

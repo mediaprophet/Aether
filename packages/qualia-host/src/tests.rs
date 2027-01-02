@@ -320,10 +320,8 @@ fn capability_constraints_cannot_be_dropped_to_an_id_grant() {
 
 #[test]
 fn concrete_foundation_rejects_detached_snapshot() {
-    use qualia_core_db::{
-        NQuin,
-        vibe_host::{PoetSnapshot, vibe_sentinel::WebizenSentinelGate},
-    };
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::{PoetSnapshot, vibe_sentinel::WebizenSentinelGate};
     let mut snapshot = PoetSnapshot::default();
     let mut receipts = [NQuin::default(); 2];
     let gate = WebizenSentinelGate::new(
@@ -342,13 +340,10 @@ fn concrete_foundation_rejects_detached_snapshot() {
 
 #[test]
 fn concrete_sentinel_admits_engine_operation_and_records_canonical_ram_receipt() {
-    use qualia_core_db::{
-        NQuin,
-        modalities::logic::deontic::OP_PERMIT,
-        vibe_host::{
-            PoetSnapshot,
-            vibe_sentinel::{WebizenSentinelGate, make_deontic_norm_quin},
-        },
+    use qualia_core_db::{NQuin, modalities::logic::deontic::OP_PERMIT};
+    use qualia_poet_host::{
+        PoetSnapshot,
+        vibe_sentinel::{WebizenSentinelGate, make_deontic_norm_quin},
     };
     // Real canonical gate and host, with explicit fixture norms and caller RAM.
     // No durable database or production identity is claimed by this test.

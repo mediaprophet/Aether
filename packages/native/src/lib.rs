@@ -63,6 +63,11 @@ use assets::AetherNativeNetProvider;
 pub use assets::AssetAccess;
 pub use contexts::{NativeAppHandle, use_native_app};
 pub use window_role::{WindowClosePolicy, WindowRole};
+pub use aether_document::vibe_host::{
+    UnconfiguredVibeScriptHost, VibeEntrypointCall, VibeModuleId, VibeModuleRegistration,
+    VibeScriptHost, VibeScriptHostContext, VibeScriptHostError, provide_vibe_script_host,
+    try_vibe_script_host, vibe_script_host,
+};
 
 #[doc(inline)]
 pub use anyrender::CompositeAlphaMode;

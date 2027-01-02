@@ -7,13 +7,10 @@ use qualia_cooperative_core::{
     authoring::{DocumentRevision, IdentifierAssociationEvidence, PrincipalKind},
     projects::{Project, ProjectMembership, ProjectRole},
 };
-use qualia_core_db::{
-    crypto::network::ed25519,
-    vibe_host::native_authority::{
-        ADMISSION_CONTEXT, AdmissionSnapshot, DocumentTransaction, NativeAuthority,
-        SESSION_CONTEXT, SessionHandle, SignedAdmission, SubjectAdmission, TrustedProject,
-        admission_digest,
-    },
+use qualia_core_db::crypto::network::ed25519;
+use qualia_poet_host::native_authority::{
+    ADMISSION_CONTEXT, AdmissionSnapshot, DocumentTransaction, NativeAuthority, SESSION_CONTEXT,
+    SessionHandle, SignedAdmission, SubjectAdmission, TrustedProject, admission_digest,
 };
 use std::{
     sync::Arc,
@@ -265,8 +262,8 @@ fn authoring_busy_owner_withholds_snapshot_but_can_retry_after_transaction() {
 fn graph_grant(
     fixture: &Fixture,
     context: u64,
-) -> qualia_core_db::vibe_host::native_authority::graph::SignedGraphGrant {
-    use qualia_core_db::vibe_host::native_authority::graph::*;
+) -> qualia_poet_host::native_authority::graph::SignedGraphGrant {
+    use qualia_poet_host::native_authority::graph::*;
     let grant = GraphGrant {
         version: 1,
         project_id: PROJECT.into(),
@@ -533,7 +530,8 @@ fn chora_parent_bounds_cancels_expires_and_invalidates_exact_requests() {
 #[test]
 fn canonical_graph_view_coalesces_and_withholds_revoked_data() {
     use crate::NativeGraphBridge;
-    use qualia_core_db::{NQuin, vibe_host::native_authority::graph::GraphError};
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::native_authority::graph::GraphError;
     use std::sync::atomic::AtomicBool;
     let fixture = Fixture::new();
     let owner = fixture.open(16);
@@ -570,7 +568,8 @@ fn canonical_graph_view_coalesces_and_withholds_revoked_data() {
 #[test]
 fn graph_bridge_rejects_forged_scope_and_retains_committed_revision_on_reopen() {
     use crate::NativeGraphBridge;
-    use qualia_core_db::{NQuin, vibe_host::native_authority::graph::GraphError};
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::native_authority::graph::GraphError;
     use std::sync::atomic::AtomicBool;
     let fixture = Fixture::new();
     let owner = fixture.open(16);
@@ -617,9 +616,9 @@ fn graph_bridge_rejects_forged_scope_and_retains_committed_revision_on_reopen() 
 #[test]
 fn signed_graph_vibe_transaction_persists_and_delivers_canonical_values_to_ui() {
     use crate::{ExecutionLimits, QualiaRuntime, ui_channel};
-    use qualia_core_db::{
-        NQuin,
-        vibe_host::{native_authority::graph::NativeGraphHost, vibe_sentinel::WebizenSentinelGate},
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::{
+        native_authority::graph::NativeGraphHost, vibe_sentinel::WebizenSentinelGate,
     };
     use std::sync::atomic::{AtomicBool, Ordering};
     use vibe::{Host, Span, Value, extension_registry::CallExecutionContext};
@@ -633,7 +632,7 @@ fn signed_graph_vibe_transaction_persists_and_delivers_canonical_values_to_ui() 
     let host = NativeGraphHost::new(owner.clone(), scope, cancelled.clone()).unwrap();
     let native_provider = vibescript_abi::q_hash_str("vibe:native");
     let norms = [
-        qualia_core_db::vibe_host::vibe_sentinel::make_deontic_norm_quin(
+        qualia_poet_host::vibe_sentinel::make_deontic_norm_quin(
             vibescript_abi::q_hash_str(SUBJECT),
             qualia_core_db::modalities::logic::deontic::OP_PERMIT,
             false,
@@ -725,12 +724,10 @@ graph.query(take: 8);
 #[test]
 fn native_graph_runtime_reserves_host_workspace_before_construction() {
     use crate::{ExecutionLimits, HostError, native_graph_runtime, ui_channel};
-    use qualia_core_db::{
-        NQuin,
-        vibe_host::{
-            native_authority::graph::{GraphError, NativeGraphHost},
-            vibe_sentinel::WebizenSentinelGate,
-        },
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::{
+        native_authority::graph::{GraphError, NativeGraphHost},
+        vibe_sentinel::WebizenSentinelGate,
     };
     use std::sync::atomic::AtomicBool;
     use vibescript_abi::{EffectSet, ResourceEnvelope};
@@ -810,7 +807,7 @@ fn graph_component_task_delivers_on_owner_and_cancels_worker_on_dom_drop() {
                 assert_eq!(std::thread::current().id(), props.owner);
                 if matches!(
                     &result,
-                    Err(qualia_core_db::vibe_host::native_authority::graph::GraphError::Cancelled)
+                    Err(qualia_poet_host::native_authority::graph::GraphError::Cancelled)
                 ) {
                     props.cancelled_events.set(props.cancelled_events.get() + 1);
                     return;
@@ -875,9 +872,9 @@ fn graph_component_task_delivers_on_owner_and_cancels_worker_on_dom_drop() {
 
 #[test]
 fn actual_bytecode_cannot_stage_without_native_transaction_admission() {
-    use qualia_core_db::{
-        NQuin,
-        vibe_host::{native_authority::graph::NativeGraphHost, vibe_sentinel::WebizenSentinelGate},
+    use qualia_core_db::NQuin;
+    use qualia_poet_host::{
+        native_authority::graph::NativeGraphHost, vibe_sentinel::WebizenSentinelGate,
     };
     use std::sync::atomic::AtomicBool;
     use vibe::{
@@ -893,16 +890,20 @@ fn actual_bytecode_cannot_stage_without_native_transaction_admission() {
     let scope = owner.bind_graph_scope(&session, &grant).unwrap();
     let mut host =
         NativeGraphHost::new(owner.clone(), scope, Arc::new(AtomicBool::new(false))).unwrap();
-    // The real compiler currently emits this transaction as a plain block. Even
-    // with a genuine signed scope and live Sentinel, the host must require begin.
-    let program = vibe::parse_program(
+    // Bytecode compilation rejects `transaction { ... }` blocks fail-closed, and even
+    // direct unbracketed bytecode `graph.stage(q)` calls must be refused by NativeGraphHost
+    // when `graph_begin` has not been admitted.
+    let tx_program = vibe::parse_program(
         "fn submit(q: Quin) { transaction { graph.stage(q); graph.commit(); } }",
     )
     .unwrap();
+    assert!(compile(&tx_program).is_err());
+    let program =
+        vibe::parse_program("fn submit(q: Quin) { graph.stage(q); graph.commit(); }").unwrap();
     let chunk = compile(&program).unwrap();
     let native_provider = vibescript_abi::q_hash_str("vibe:native");
     let norms = [
-        qualia_core_db::vibe_host::vibe_sentinel::make_deontic_norm_quin(
+        qualia_poet_host::vibe_sentinel::make_deontic_norm_quin(
             vibescript_abi::q_hash_str(SUBJECT),
             qualia_core_db::modalities::logic::deontic::OP_PERMIT,
             false,

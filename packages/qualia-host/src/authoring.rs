@@ -4,7 +4,7 @@
 //! This is project source/evidence authority, not semantic graph authority.
 use crate::runtime::fits_debug;
 use qualia_cooperative_core::authoring::DocumentRevision;
-use qualia_core_db::vibe_host::native_authority::{
+use qualia_poet_host::native_authority::{
     DocumentTransaction, NativeAuthority, SessionHandle, SourceReviewRequest, WorkflowEvidence,
 };
 use std::{fmt, marker::PhantomData, rc::Rc, sync::Arc};

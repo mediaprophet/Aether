@@ -28,6 +28,9 @@ mod mailbox;
 mod mailbox_tests;
 mod native_graph_ui;
 pub mod native_ui;
+pub mod receipt_journal;
+#[cfg(test)]
+mod receipt_journal_tests;
 mod runtime;
 #[cfg(test)]
 mod tests;
@@ -35,13 +38,23 @@ mod tests;
 pub use aether_chora_bridge_protocol as chora_protocol;
 pub use authoring::{AuthoringBridgeError, NativeAuthoringBridge, NativeAuthoringView};
 pub use chora::ChoraGraphRoutes;
-pub use foundation::{NativeScopedRuntime, scoped_native_runtime};
+pub use foundation::{
+    NativeDurableScopedRuntime, NativeScopedRuntime, scoped_durable_native_runtime,
+    scoped_native_runtime,
+};
 pub use graph::{
     GraphSnapshot, NativeGraphBridge, NativeGraphRuntime, NativeGraphView, native_graph_runtime,
 };
 pub use mailbox::{UiDelivery, UiReceiver, UiSender, ui_channel};
 pub use qualia_cooperative_core;
 pub use qualia_core_db;
+pub use qualia_poet_host;
+pub use qualia_poet_host as vibe_host;
+pub use receipt_journal::{
+    DurableReceiptJournal, DurableWebizenSentinelGate, JournalReceiptRecord,
+    JournalledSentinelGate, RECEIPT_JOURNAL_MAGIC_V1, RECEIPT_JOURNAL_RECORD_BYTES,
+    ReceiptJournalError,
+};
 pub use runtime::{ExecutionLimits, HostError, PreparedProgram, QualiaRuntime};
 pub use vibe;
 pub use vibescript_abi;

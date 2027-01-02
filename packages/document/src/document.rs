@@ -62,7 +62,13 @@ pub fn create_element_in_head(
 /// The described behaviors are designed to mimic a web browser, which most users should already
 /// know. Deviations might confuse them.
 pub trait Document: 'static {
-    /// Run `eval` against this document, returning an [`Eval`] that can be used to await the result.
+    /// Run legacy **JavaScript** `eval` against a traditional web/WebView document,
+    /// returning an [`Eval`] handle to await the result.
+    ///
+    /// **Architectural boundary:** This method is strictly for traditional-web JavaScript
+    /// compatibility and remains a no-op ([`NoOpDocument`]) on native human-centric renderers.
+    /// Never route VibeScript (`.vibe`) modules through `Document::eval`; use
+    /// [`crate::VibeScriptHost`] instead.
     fn eval(&self, js: String) -> Eval;
 
     /// Set the title of the document
